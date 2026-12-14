@@ -43,8 +43,18 @@ def draw(
     """
     burned = set(exclude)
     by_stratum: dict[str, list[Mapping]] = defaultdict(list)
+    missing: list[str] = []
     for row in sorted(rows, key=lambda r: str(r[id_key])):
-        by_stratum[str(row.get(key, ""))].append(row)
+        value = row.get(key) if key in row else None
+        if value is None or str(value).strip() == "":
+            # A row with no stratum would land in a bucket nothing asks for and be
+            # dropped without a word. That is the silent shortfall this module exists
+            # to prevent, so it is an error.
+            missing.append(str(row.get(id_key, "?")))
+            continue
+        by_stratum[str(value)].append(row)
+    if missing:
+        raise ValueError(f"{len(missing)} row(s) missing stratum {key!r}, e.g. {missing[:3]}")
 
     out: list[Mapping] = []
     for name, quota in quotas.items():

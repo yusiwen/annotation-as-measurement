@@ -17,12 +17,13 @@ AI 数据标注的测量与验收。一本中英双语的书，配一套零依�
 ```
 src/zh/、src/en/        正文，同名 slug 两个语种（22 页 × 2）
 aam/                    配套代码：度量、抽样、打包、分歧三分、聚合、验收
-tests/                  39 个测试，含手算用例与反向对照
+tests/                  47 个测试，含手算用例与反向对照
 data/fixture/           贯穿案例（合成夹具，不是证据；见附录 D）
 data/terms.tsv          术语对照
 docs/OUTLINE.md         大纲与代码映射
 docs/templates/         码本卡、抽样表、一致性报告、验收条款、数据集卡
-scripts/                gate.py、verify.sh、build.sh、annotate-server.py、build-fixture.py
+scripts/                gate.py、verify.sh、build.sh、annotate-server.py、build-fixture.py、
+                        accept-selftest.py、class-stats.py、probe-decidability.py、sample-size-table.py
 runs/                   一次 demo 运行的记录
 ```
 
@@ -64,4 +65,4 @@ bash scripts/serve.sh           # 预览 http://localhost:8080/zh/ 与 /en/
 
 Annotation is a measurement, not data entry — so it can be done right and shown to be wrong. The book accepts three forms of evidence only: an external anchor, blind inter-coder agreement, and a gain on an independent held-out set. Everything else can be true of a layer that does nothing.
 
-The running case is a synthetic fixture (60 support messages, 6 classes, 3 raters, one deliberately uncovered theme). `bash scripts/verify.sh` runs the gate, 39 tests, the fixture check, the demo, both acceptance directions, a labelling-page smoke test, and both language builds. The prose quotes no number that a command in this repository cannot reproduce.
+The running case is a synthetic fixture (60 support messages, 6 classes, 3 raters, one deliberately uncovered theme). `bash scripts/verify.sh` runs the gate, 47 tests, the fixture check, four acceptance negative controls, a two-rater labelling-page smoke test, and both language builds. The prose quotes no number that a command in this repository cannot reproduce.

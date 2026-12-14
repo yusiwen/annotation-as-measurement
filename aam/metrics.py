@@ -217,9 +217,11 @@ def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def size_for_halfwidth(half_width: float, p: float = 0.8, z: float = 1.96) -> int:
     """Smallest n whose Wilson interval half-width is at or below ``half_width``.
 
-    The answer to "how many items do we double-code": at p=0.8, 0.10 needs ~62,
-    0.05 needs ~246. Nothing about the classifier changes those numbers; only
-    the precision you are willing to report does.
+    The answer to "how many items do we double-code": at p=0.8 a half-width of 0.10
+    needs 60 items and 0.05 needs 245 (the normal approximation says 62 and 246;
+    ``scripts/sample-size-table.py`` prints both columns side by side). Nothing about
+    the classifier changes those numbers; only the precision you are willing to
+    report does.
     """
     if not 0 < half_width < 1:
         raise ValueError("half_width must be in (0,1)")

@@ -30,6 +30,16 @@ class DrawTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             sampling.draw(rows, {"rare": 4}, "class", seed=3, exclude=[r["id"] for r in rows if r["class"] == "rare"])
 
+    def test_a_row_without_a_stratum_is_an_error(self):
+        """A missing stratum used to fall into a "" bucket nothing asks for and
+        vanish from the draw without a word."""
+        rows = corpus() + [{"id": "i999", "text": "t", "class": ""}]
+        with self.assertRaises(ValueError):
+            sampling.draw(rows, {"rare": 4, "common": 6}, "class", seed=3)
+        rows[-1]["class"] = None
+        with self.assertRaises(ValueError):
+            sampling.draw(rows, {"rare": 4, "common": 6}, "class", seed=3)
+
     def test_plan_reports_a_width_not_a_point(self):
         plan = sampling.plan(60, 0.05)
         self.assertGreaterEqual(plan["items"], 200)

@@ -39,12 +39,25 @@ def load_round(path: Path) -> tuple[dict[str, dict], list[str]]:
 
 
 def tokens_for(count: int, store: Path) -> list[tuple[str, str]]:
+    """Mint tokens once, then reuse them; grow the file if a later run asks for more.
+
+    A restart must not invalidate a link somebody is halfway through, so an
+    existing file always wins. Asking for more raters than the file holds appends
+    the missing ones instead of silently returning fewer than requested — the
+    caller prints what it got, and a mismatch between `--raters` and the printed
+    links is the kind of silent shortfall this book refuses elsewhere.
+    """
     store.parent.mkdir(parents=True, exist_ok=True)
+    data: list[dict] = []
     if store.exists():
         data = json.loads(store.read_text(encoding="utf-8"))
-        return [(row["rater"], row["token"]) for row in data]
-    data = [{"rater": chr(ord("A") + i), "token": secrets.token_urlsafe(12)} for i in range(count)]
-    store.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    if len(data) < count:
+        for index in range(len(data), count):
+            data.append({"rater": chr(ord("A") + index), "token": secrets.token_urlsafe(12)})
+        tmp = store.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, store)
     os.chmod(store, 0o600)
     return [(row["rater"], row["token"]) for row in data]
 
@@ -80,6 +93,11 @@ class Handler(BaseHTTPRequestHandler):
         rater = self.server.tokens.get(token)
         if rater is None:
             return None
+        # The token this request arrived on, remembered so the form it renders
+        # posts back to the same person. Using a server-wide "current token" here
+        # made every second rater write into rater A's sheet and land back on A's
+        # page — the one thing the page exists to prevent.
+        self._token = token
         return rater, self.server.out / f"ann_{rater}.json"
 
     def _sheet(self, path: Path, rater: str) -> dict:
@@ -120,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
         return (
             f"<h1>{done}/{len(self.server.items)} answered</h1>"
             '<p>Nothing on this page comes from anybody else. Progress saves on every click.</p>'
-            f'<form method="post" action="/{self.server.current_token}/answer">'
+            f'<form method="post" action="/{self._token}/answer">'
             + "".join(rows)
             + '<button type="submit">Save all</button></form>'
         )
@@ -146,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         tmp.write_text(json.dumps(sheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         os.replace(tmp, path)  # atomic: a half-written sheet takes the round down
         self.send_response(303)
-        self.send_header("Location", f"/{self.server.current_token}/")
+        self.send_header("Location", f"/{self._token}/")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -175,7 +193,6 @@ def main(argv: list[str] | None = None) -> int:
     server.out = out
     server.tokens = {token: rater for rater, token in pairs}
     server.codebook_version = codebook.get("version", "unknown")
-    server.current_token = pairs[0][1]
 
     host = socket.gethostbyname(socket.gethostname()) if args.bind == "0.0.0.0" else args.bind
     print(f"serving {len(items)} items; {len(pairs)} link(s)")
