@@ -31,7 +31,7 @@ This group is about turning a judgement into something another person can execut
 - **criterion**: an executable condition for putting an item in a class — one sentence, checkable by a third person, with no "or" in it.
 - **precedence**: who wins when an item satisfies two classes; an unwritten precedence rule is not absent, it is one per rater.
 - **unit**: how much a single label covers — a whole message, a sentence, a box, a span, an entity pair; change the unit and the agreement numbers stop being comparable.
-- **granularity**: how coarse the units and the class split are; merging six classes into two improves κ, and the seven coverage holes in Chapter 12 get absorbed into the largest class and leave the report.
+- **granularity**: how coarse the units and the class split are; merging six classes into two lifts raw agreement from 0.870 to 0.963 while κ falls from 0.842 to 0.730 (Chapter 6), and the seven coverage holes in Chapter 12 get absorbed into a big class and leave the report.
 - **abstention**: declining to label, with a reason code attached; abstention is a decision, the reason is the data, and an abstention without a code cannot be counted.
 - **coverage hole**: an item that no class in the codebook can hold — in the book's fixture, the seven messages asking to pause a subscription (11.7%); that measures a need that was never modelled, not noise.
 

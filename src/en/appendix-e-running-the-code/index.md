@@ -8,7 +8,7 @@
 
 ## What this chapter is about
 
-Three commands show you the whole book. `aam.run demo` prints the seven readings, `bash scripts/verify.sh` runs the book's own acceptance, `bash scripts/serve.sh` serves both editions. Every other command belongs to one chapter and produces either the table that chapter argues from or the error it is built to refuse.
+Three commands show you the whole book. `aam.run demo` prints nine sections, `bash scripts/verify.sh` runs the book's own acceptance, `bash scripts/serve.sh` serves both editions. Every other command belongs to one chapter and produces either the table that chapter argues from or the error it is built to refuse.
 
 This appendix lines them up in a table, then covers the three things the table has no room for: what a clean environment means, how to read an exit code, and which line to look at first when something fails. It does not re-argue the readings — each block points back to the chapter that does.
 
@@ -18,21 +18,21 @@ Python 3.11 or later, zero third-party packages. `dependencies = []` in `pyproje
 
 Two traps, both of which will make you suspect the code instead of the environment.
 
-One: **prefix `python3 -m aam.*` with `env -u PYTHONPATH`**. The repository root holds an `aam/` package, and `python3 -m aam.run` finds it because the working directory is on `sys.path`. If `PYTHONPATH` points at a second copy of `aam` — an editable install you forgot about, say — the import lands there, and the traceback cites line numbers that do not exist in the file in front of you. Worse, it may succeed and quietly run stale code. The commands listed here, and every Python line inside `verify.sh`, carry the prefix. The `scripts/*.py` entry points do not need it: they put the repository root at the front of `sys.path` themselves. If you skip the prefix and the result is strange, start with `python3 -c 'import aam; print(aam.__file__)'` and see where the import came from.
+One: **prefix `python3 -m aam.*` with `env -u PYTHONPATH`**. The repository root holds an `aam/` package, and `python3 -m aam.run` finds it because the working directory is on `sys.path`. If `PYTHONPATH` points at a second copy of `aam` — an editable install you forgot about, say — the import lands there, and the traceback cites line numbers that do not exist in the file in front of you. Worse, it may succeed and quietly run stale code. The `python3 -m aam.*` commands in this table, and every Python line inside `verify.sh`, carry the prefix. The `scripts/*.py` entry points do not need it: they put the repository root at the front of `sys.path` themselves. If you skip the prefix and the result is strange, start with `python3 -c 'import aam; print(aam.__file__)'` and see where the import came from.
 
-Two: **mdbook missing from `PATH` is not a failure**. It comes from the `flake.nix` devShell and `flake.lock` fixes the exact version (0.5.4 on this machine). `scripts/md.sh` looks on `PATH` first, then falls back to `nix develop --command mdbook`, so `bash scripts/build.sh` passes either way. 0.4.x will not do: `book.toml` here uses keys that 0.4 refuses to deserialize. With neither mdbook nor nix, `verify.sh` runs until `== build ==` and fails there — the nine stages before it are all still valid, because structure, tests, fixture and acceptance never touch rendering.
+Two: **mdbook missing from `PATH` is not a failure**. The build goes through `scripts/build.sh`, and mdbook is fixed by the flake: the `flake.nix` devShell provides it, with the version pinned in `flake.lock`. When mdbook is not on `PATH`, `scripts/md.sh` falls back to `nix develop --command mdbook`, so `bash scripts/build.sh` passes either way. `book.toml` here uses keys that need mdbook ≥ 0.5, and 0.4.x refuses to deserialize it; the exact version is in `flake.lock`, and `md.sh` prints `mdbook --version` as it enters the dev shell (0.5.4 on this machine). With neither mdbook nor nix, `verify.sh` runs until `== build ==` and fails there — the nine stages before it are all still valid, because structure, tests, fixture and acceptance never touch rendering.
 
 ## The command table
 
 | Command | Chapter | What you should see |
 |---|---|---|
 | `bash scripts/verify.sh` | all | ten stages plus seven build assertions, ending in `verify: all checks passed`; on failure it collects names into `verify: FAILED -> <stage>; ` and exits 1 |
-| `python3 -m aam.run demo` | 1, 13 | seven key readings and one alarm (full text below): `0.870`, `0.842`, `0.474`, `0.750`, `0.967`, `1.000` |
-| `python3 -m aam.run agree data/fixture/round-1` | 3, 11 | three lines: raw agreement with its interval, three coefficients, three-rater α |
-| `python3 -m aam.run triage data/fixture/round-1` | 12 | the five-cell decomposition, each rater's abstention codes, seven precedence candidates |
-| `python3 -m aam.run spans data/fixture/spans` | 6 | two lines: 0.750 at `tol=0`, 0.967 at `tol=1` |
-| `python3 -m aam.accept data/fixture/round-1` | 14 | eight checks, `7/8 checks passed`, **exit code 1** |
-| `python3 -m aam.accept data/fixture/round-1-clean` | 14 | `8/8 checks passed`, **exit code 0** |
+| `env -u PYTHONPATH python3 -m aam.run demo` | 1, 13 | nine sections and one alarm (full text below): `0.870`, `0.842`, `0.474`, `0.750`, `0.967`, `1.000` |
+| `env -u PYTHONPATH python3 -m aam.run agree data/fixture/round-1` | 3, 11 | three lines: raw agreement with its interval, three coefficients, three-rater α |
+| `env -u PYTHONPATH python3 -m aam.run triage data/fixture/round-1` | 12 | the five-cell decomposition, each rater's abstention codes, seven precedence candidates |
+| `env -u PYTHONPATH python3 -m aam.run spans data/fixture/spans` | 6 | two lines: 0.750 at `tol=0`, 0.967 at `tol=1` |
+| `env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1` | 14 | eight checks, `7/8 checks passed`, **exit code 1** |
+| `env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1-clean` | 14 | `8/8 checks passed`, **exit code 0** |
 | `python3 scripts/accept-selftest.py` | 14 | four `ok` lines, each a defect refused by its own check |
 | `python3 scripts/class-stats.py` | 14 | six per-class rows of `kappa / pairs / items / judgements` |
 | `python3 scripts/probe-decidability.py` | 7 | three probe lines, then `built keys ['id', 'text']` |
@@ -72,6 +72,8 @@ $ env -u PYTHONPATH python3 -m aam.run demo
   raters {'a': 0.943, 'b': 0.906, 'c': 0.857}
   majority 1.000  ties 2  dawid-skene 0.962
   DS-estimated rater accuracy {'r0': 0.936, 'r1': 0.9, 'r2': 0.794}
+  smoothing (the prior is not free): 0.05 -> r0 0.936 r1 0.900 r2 0.794  0.50 -> r0 0.761 r1 0.724 r2 0.647  1.00 -> r0 0.627 r1 0.606 r2 0.544
+  over all 60 items (holes included) {'r0': 0.835, 'r1': 0.902, 'r2': 0.784}  -- the order flips: DS is fitting the seven items nobody could code
   alarms: accuracy is exactly 1.000: the gold set is almost certainly a copy of the judged system's output
 
 == how many to double-code ==
@@ -129,7 +131,7 @@ Three ways to misread them.
 
 One: **a 0 from `accept` and a 0 from `--check` are different sentences.** The first says this dataset is deliverable; the second says these files still match the generator. Two zeroes printed close together read like a single "all fine", and a fixture can pass acceptance while already having drifted — as long as the drift is somewhere acceptance does not look.
 
-Two: **a 0 from `accept-selftest.py` means four refusals worked.** It runs backwards: on a copy of the clean fixture it breaks one thing at a time and requires the matching check to refuse. A line turning `FAIL` means some check has stopped sounding, and a silent check reports success for every step after it — which is why this runs second in `verify.sh`, behind the gate's own selftest.
+Two: **a 0 from `accept-selftest.py` means four refusals worked.** It runs backwards: on a copy of the clean fixture it breaks one thing at a time and requires the matching check to refuse. A line turning `FAIL` means some check has stopped sounding, and a silent check reports success for every step after it — which is why it runs after the tests and the fixture and before the demo (gate selftest, gate, tests, fixture, accept selftest).
 
 Three: **`verify.sh` does not stop early.** Its `run` helper appends the failed stage name to `FAILED` and carries on, printing `verify: FAILED -> gate; build; ` once at the end before exiting 1. You get the full list, not the first failure. Debugging locally, run the single command; in CI the full list is worth more, because you fix four things in one round instead of four rounds.
 

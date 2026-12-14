@@ -74,7 +74,7 @@ def run(root: str | Path, kappa_floor: float = KAPPA_FLOOR) -> list[dict]:
             "no unexplained blanks",
             not unexplained,
             f"{abstained} abstention(s), {len(unexplained)} without a reason, e.g. {unexplained[:3]}",
-            "the coefficient is computed on items somebody actually judged",
+            "every item without a label carries a reason we can tabulate",
         )
 
         kappa, n = metrics.cohen_kappa(left["answers"], right["answers"], list(items))

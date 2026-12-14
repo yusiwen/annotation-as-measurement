@@ -14,11 +14,11 @@
 
 本章把这三件事做成一串检查，跑在仓库里已有的数据上。全部数字来自 `data/fixture/` 下的合成夹具，是**演示值**，不是任何真实系统的成绩——夹具自己在 `label_provenance` 里就这么写。
 
-还要分清验收和评审。评审问「这一步做了没有」，验收问「这一步的产物能不能被否掉」。所以下面不讨论怎么把话说得漂亮，只讨论怎么让说不过去的东西过不去。
+还要分清验收和评审：评审问「这一步做了没有」，验收问「这一步的产物能不能被否掉」。所以下面只讨论怎么让说不过去的东西过不去。
 
 ## 前三条：这份表能不能算
 
-`aam/accept.py` 一共 149 行，四个常数：`MIN_RATERS = 2`、`KAPPA_FLOOR = 0.667`、`PER_CLASS_FLOOR = 0.40`、`MIN_PER_CLASS = 3`。八条检查共用一个 `add(name, ok, detail, proves)`，于是每条检查都必须回答四件事：叫什么、过没过、为什么、以及**它证明什么**。
+`aam/accept.py` 一共 164 行，四个常数：`MIN_RATERS = 2`、`KAPPA_FLOOR = 0.667`、`PER_CLASS_FLOOR = 0.40`、`MIN_PER_CLASS = 3`。八条检查共用一个 `add(name, ok, detail, proves)`，于是每条检查都必须回答四件事：叫什么、过没过、为什么、以及**它证明什么**。
 
 ### 第一条：two raters
 
@@ -38,9 +38,9 @@
 
 `triage.abstentions` 逐份表数空值，分成两类：`null` 加一个理由码（`uncovered`／`missed`／`ambiguous`）是一个**决定**；`null` 什么都不带是一个**洞**。前者进「10 abstention(s)」，后者进「4 without a reason」。
 
-代码给这条写的证明句是「the coefficient is computed on items somebody actually judged」。这句话在本章必须改。夹具里它失败的那一轮，系数一分没动——两次运行的 κ 都是 0.842，因为那 4 条无理由弃权属于 C，而系数只算 A 与 B。它实际能拒绝的东西是：有人的决定没留下理由，于是弃权率不可统计。
+这条检查原来的证明句是「the coefficient is computed on items somebody actually judged」，与它能拒绝的东西对不上。夹具里失败的那一轮，系数一分没动——两次运行的 κ 都是 0.842，因为那 4 条无理由弃权属于 C，而系数只算 A 与 B。它真正能拒绝的是：有人的决定没留下理由，于是弃权率不可统计。
 
-所以证明句应当写成：**每一条没有标签的条目都留下一个可以统计的理由**。这半句不是修辞。证明句要和这条检查**能拒绝什么**对齐，而不是和作者想说什么对齐；对不齐，检查就会在该拦的地方放行。
+证明句已改成 **every item without a label carries a reason we can tabulate**，输出里贴的就是这一句；两条测试守着它：`test_defective_round_fails_on_the_unexplained_blanks` 要求这轮仍被拒，`test_every_check_states_what_it_proves` 要求每条检查都有证明句。规矩不变：证明句要和这条检查**能拒绝什么**对齐，而不是和作者想说什么对齐；对不齐，检查就会在该拦的地方放行。
 
 ## 中三条：算出来的数站不站得住
 
@@ -50,7 +50,7 @@
 
 它证明什么：**这套码本能被两个人执行**。不证明标对了——一致性不回答对错，那要外部锚（第 13 章）。
 
-0.667 不是随手定的数，是 Krippendorff 惯例里「只够探索性结论」的下限；低于它弃用，高于 0.800 才够可靠结论。本书拿它当绊线，因为它是一条不会因为工期紧而移动的线。
+0.667 与 0.800 是 Krippendorff 对 α 的惯例（α ≥ 0.800 可靠，0.667–0.800 仅探索）。本书拿它当绊线，因为它是一条不会因为工期紧而移动的线；但它属于 α，不属于 κ——套到 κ 上会扔掉第 1 章那张 κ=0.474 而 po=0.900 的可用码本（第 11 章）。
 
 detail 里那个 `6 dropped` 值得停一下。60 条里 B 在 6 条上弃权且写了 `uncovered`（q054–q059，就是那批「能不能暂停订阅」），这 6 条被排除，不算成不一致。排除会**抬高**系数，所以它必须写在括号里；不写，0.842 就是个来路不明的数。
 
@@ -66,7 +66,7 @@ detail 里那个 `6 dropped` 值得停一下。60 条里 B 在 6 条上弃权且
 
 ### 第六条：every class has support
 
-把三份表里的非空答案按类归到**条目**上，一个类必须有至少 `MIN_PER_CLASS = 3` 条不同条目撑着，不足的报 `thin`。通过时它打印 `min 3 item(s) per class`——那个 3 是门槛，不是实测的最小值。
+把三份表里的非空答案按类归到**条目**上，一个类必须有至少 `MIN_PER_CLASS = 3` 条不同条目（distinct items，不是判断次数）撑着，不足的报 `thin`。通过时它打印 `min 3 item(s) per class`——那个 3 是门槛，不是实测的最小值。
 
 它证明什么：**这个类的数字不是一条判断撑起来的**。κ 是比值，一条判断也能算出 κ——算出 1.000 或者 nan，两者都没有信息。支撑数是「这个数算一次测量」的最低条件。
 
@@ -105,7 +105,7 @@ other        0.730     54     10          16
 
 它证明什么：**这些答案是对着随包交付的那份定义收的**，不是对着某份更早的定义。
 
-这条检查一开始只做了前半，而且是被本章抓到的一个真缺陷。把它造出来试：把 `codebook.json` 的 `version` 改成 `v9`、三份答案仍写 `v1`，旧版检查照样 8/8、退出码 0，输出与干净那一轮逐字节相同。它的证明句比它做的事大——而「证明句比代码诚实」正是这本书要防的第一种装饰。
+这条检查一开始只做了前半，是本章抓到的一个真缺陷：把 `codebook.json` 的 `version` 改成 `v9`、三份答案仍写 `v1`，旧版检查照样 8/8、退出码 0，输出与干净那一轮逐字节相同。它的证明句比它做的事大——而「证明句比代码诚实」正是这本书要防的第一种装饰。
 
 修法两件一起做：把比较对象从「答案之间」扩到「答案与码本」，再补一条反向对照。`scripts/accept-selftest.py` 每次都在干净夹具的副本上造四处破坏，其中第一条就是 v9；任何一条拒绝不了，脚本非零退出，`scripts/verify.sh` 直接红。
 
@@ -117,7 +117,7 @@ ok   a single sheet: two raters refused (1 failing check(s))
 ok   stale id from an older packet: sheets match packet refused (1 failing check(s))
 ```
 
-第二、三条顺带证明另外两件事：声明却没人用的类会被第六条拒绝；只剩一份答案时，后三条根本不进报告，结论变成 3/4。
+第二、三条顺带证明另外两件事：声明却没人用的类会被第六条拒绝；只剩一份答案时，第 3 到第 6 条共四条不进报告，结论变成 3/4。
 
 ## 退出码是交付物
 
@@ -137,7 +137,7 @@ $ env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1
 7/8 checks passed
   - two raters: proves agreement can be computed at all
   - sheets match packet: proves the sheets are about the same items
-  - no unexplained blanks: proves the coefficient is computed on items somebody actually judged
+  - no unexplained blanks: proves every item without a label carries a reason we can tabulate
   - agreement above floor: proves the codebook is executable by two people
   - per-class reported: proves no single class is being carried by the pooled number
   - every class has support: proves each class's number is a measurement, not a single judgement
@@ -161,7 +161,7 @@ $ env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1-clean
 8/8 checks passed
   - two raters: proves agreement can be computed at all
   - sheets match packet: proves the sheets are about the same items
-  - no unexplained blanks: proves the coefficient is computed on items somebody actually judged
+  - no unexplained blanks: proves every item without a label carries a reason we can tabulate
   - agreement above floor: proves the codebook is executable by two people
   - per-class reported: proves no single class is being carried by the pooled number
   - every class has support: proves each class's number is a measurement, not a single judgement
@@ -177,7 +177,7 @@ $ echo $?
 
 这就是「退出码是交付物」的意思：交付物不是那份更好的数据，而是「这四条从洞变成了决定」这一个事实，而它被编码成了一个整数。任何人在任何机器上跑同一行命令，拿到同一个整数。
 
-反过来，一条不能拒绝的检查是装饰。检验它有个便宜到不像话的办法：**把它的失败条件故意造出来一次**。这件事做成了脚本（`scripts/accept-selftest.py`）：四处破坏各造一次，任何一次拒绝不了，脚本非零退出，`verify.sh` 直接红。本章写作时第四条（码本升版）本来拒绝不了——被这个脚本抓出来，然后修掉。
+反过来，一条不能拒绝的检查是装饰。检验它有个便宜到不像话的办法：**把它的失败条件故意造出来一次**，这件事做成了脚本（`scripts/accept-selftest.py`）：四处破坏各造一次，任何一次拒绝不了，脚本非零退出，`verify.sh` 直接红。
 
 退出码只承载「能不能交」，不承载「好不好」：0 是下限被满足的信号，不是质量分数。
 
@@ -240,7 +240,7 @@ $ echo $?
 
 这张表按**现象**分行，不按检查名分行。检查名是给机器和合同用的，现象是给做决定的人用的：一个项目经理不会说「per-class reported 没过」，会说「有一类谁跟谁都对不上」。
 
-夹具这一轮的失败该退到第 12 章：4 条无理由弃权，加上 6 条 `uncovered`，一起指向同一批「能不能暂停订阅」的条目。补上理由码之后退出码变成 0，但那 7 条构成的覆盖漏洞（60 条里的 11.7%）还在——第 12 章的活没有被验收替掉。
+夹具这一轮的失败该退到第 12 章，但要拆成两件事。4 条无理由弃权（q004、q017、q033、q048）落在四个不同的类上，和暂停订阅那一簇无关，它们指向的是「弃权没留理由」——第三条检查的活，补理由码就完了。7 条覆盖漏洞（q054–q060，60 条里的 11.7%）才是第 12 章的活：补上理由码之后退出码变成 0，这 7 条照旧在码本之外，验收替不掉它。
 
 ## 版本与变更记录
 
@@ -248,7 +248,7 @@ $ echo $?
 
 机制很朴素：包里每条题有 id，答案按 id 建索引，码本有 `version`，每份答案把头抄一份 `version`。改码本不换版本号会发生什么——旧答案被按新定义解释，于是所有因为定义变了才产生的差异都记在标注员头上。这是一次静默的误判，而且它总是让标注员看起来更差。
 
-第八条检查就是这件事的代码化：它比答案之间，也比答案与码本。这个缺口是在写这一章时被发现并补上的，`scripts/accept-selftest.py` 每次都用一份 v9 的副本证明它现在拦得住。
+第八条检查就是这件事的代码化：它比答案之间，也比答案与码本，`scripts/accept-selftest.py` 每次用一份 v9 副本证明它拦得住。
 
 交付记录的最小形态是三行：码本 version、包生成的时间或哈希、每份答案文件与其 version 字段。三者不一致时退回重标，不要解释。解释留在会议纪要里，不进交付物。
 
@@ -266,6 +266,6 @@ $ echo $?
 
 1. 交付 = 能失败的检查 + 每条的证明句 + 一个退出码；缺一样，验收就退化成一封信。
 2. 八条检查分三段：前三条保证表能算，中三条保证数站得住，后两条保证数有主。
-3. 证明句要按「这条检查能拒绝什么」写；第三条与第八条最初都对不上（4 条弃权没改变过任何系数；v9 的码本仍 8/8），第八条已补齐代码并用四处反向对照证明，第三条的证明句改成了它真能拒绝的东西。
+3. 证明句要按「这条检查能拒绝什么」写；第三条与第八条最初都对不上（4 条弃权没改变过任何系数；v9 的码本仍 8/8），第八条已补齐代码并用四处反向对照证明，第三条的证明句已改成它真能拒绝的那件事，并有两条测试守着它。
 4. detail 要带被比较的两个数和分母，通过率写 x/y，否则报告半年后只剩一句「通过了」。
 5. 验收通过只说明这份数据可以被当作一次测量来读，不说明它有用。

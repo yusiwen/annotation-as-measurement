@@ -48,7 +48,7 @@ Watch the counting here. **An abstention count sizes this hole at six; the hole 
 
 **Three: C's four unexplained abstentions** (`q004`, `q017`, `q033`, `q048`). The abstention exists, the reason does not, so it cannot be mined. Chapter 14's third check refuses here: `10 abstention(s), 4 without a reason`, 7/8, exit code 1. Note that 10 is the total (B's 6 plus C's 4), not 4. `round-1-clean/` changes one thing — it gives those four a reason — and lands on 8/8, exit code 0. That pair of directories is the only single-variable control in the book.
 
-**Four: B's order-id span is off by one leading space.** `q004` reads `There is a charge on my statement for order ORD-2184 I never placed`. A records `[44, 52]` — `ORD-2184`. B records `[43, 52]` — ` ORD-2184`, having started at the space. B drifts on every third item, and misses `q002` and `q041` outright. Strict matching gives 0.750 (45 exact / 13 overlap / 2 none); a ±1-character tolerance gives 0.967 (45 exact / 13 near / 2 none). One disagreement, two boundary policies, two numbers — Chapter 6 stands on that gap.
+**Four: B's order-id span is off by one leading space.** `q004` reads `There is a charge on my statement for order ORD-2184 I never placed`. A records `[44, 52]` — `ORD-2184`. B records `[43, 52]` — ` ORD-2184`, having started at the space. The shift only lands on items carrying an order id, so it is 13 items out of 60, and B misses `q002` and `q041` outright. Strict matching gives 0.750 (45 exact / 13 overlap / 2 none) — those 13 overlaps are the 13 shifted items; a ±1-character tolerance gives 0.967 (45 exact / 13 near / 2 none). One disagreement, two boundary policies, two numbers — Chapter 6 stands on that gap.
 
 ## What these numbers are, and are not
 

@@ -45,7 +45,7 @@ Rungs 2 and 3 usually get compressed into "pick the closest fit". They have to s
 
 Rung 1 is the hard one. "Specific beats general" is useless as written, because nobody knows which class is more specific. The workable move is to make specificity countable: how many things must the criterion confirm. q036 is account after confirming "cannot get in"; it is product only after confirming "the item is faulty", and the message contains no item. A difference you can count is a criterion; a difference you cannot count is taste.
 
-The ladder also has to survive being tested in reverse: change one rung at a time and look for items that change label. Remove rung 4 — no abstention allowed — and q054 turns from an abstention into an account-versus-other conflict between A and C, so that rung is carrying load. Swap rungs 1 and 2 and nothing moves: q036 is the only conflict sitting between two named classes, and it lands on account under either order. When no item flips, the rung is unmeasured on this sample — it exists in the codebook and nothing shows it is carrying load.
+The ladder also has to survive being tested in reverse: change one rung at a time and look for items that change label. Remove rung 4 — no abstention allowed — and q054 turns from an abstention into an account-versus-other conflict between A and C, so that rung is carrying load. Swap rungs 1 and 2 and nothing moves: q036 is the only conflict whose verdict rests on rung 1's counting criterion — account needs only "cannot get in", while product needs "the item is faulty" and this message carries no item — and it lands on account under either order. When no item flips, the rung is unmeasured on this sample — it exists in the codebook and nothing shows it is carrying load.
 
 One pattern is worth noticing in the other direction. The items this ladder can already decide produce almost no disagreement: all three annotators agree on q020 and q053, and two of three on q036. The conflicts cluster on items like q018 and q054, where the answer was either never written down or does not exist in the codebook yet. A conflict is evidence that a rule is absent, not that the people are careless.
 
@@ -68,7 +68,7 @@ The shape is right and the criterion is half a step short. With order, criterion
 | # | Rule | Criterion (the decidable half) | Where it does not apply |
 |---|---|---|---|
 | 1 | Refund progress before payment error | "Did the money come back" (pending, has not arrived, where is my refund) → refund; "how was it taken" (charged twice, invoice shows, fee went up) → billing | q017 "I cancelled order ORD-4018 before shipping but was still charged": both criteria hold |
-| 2 | Arrival before product | Complaint about not arriving, arriving late, the wrong address or broken packaging → delivery; about the thing itself → product | q042 "arrived with a broken seal": arrived and broken share one sentence |
+| 2 | Arrival before product | Complaint about the delivery leg — not arrived, arriving late, delivered to the wrong place → delivery; about the thing itself → product | q042 "The item in ORD-7615 arrived with a broken seal": broken packaging is about the goods, so product — all three, and the answer key |
 | 3 | Access before billing | Asks about getting in → account; asks about money → billing | q005 "the monthly fee went up without any notice on my account": says account, asks about money |
 
 The table carries three things an adjective cannot: order (who is first), criterion (why), counterexample (when not). Drop any one and it stops being a rule and becomes advice.
@@ -83,7 +83,7 @@ A rule without a counterexample claims to hold on every ambiguous case. The firs
 
 q017 is row 1's counterexample. Read literally, `I cancelled order ORD-4018 before shipping but was still charged` asks how the money was taken — cancelled, still charged — so billing. A and B both said refund, and the answer key says refund. Meanwhile q009, `I was billed for a plan I cancelled before order ORD-5904 shipped`, is nearly the same event: all three said billing and the key says billing.
 
-The difference between the two items is not in the text; it is in business state. One is a charge after a subscription plan was cancelled, the other a charge after an order was cancelled before shipping. v1's package carries an id and a body and nothing else — no cancellation timestamp, no charge timestamp — so the pair cannot be separated at the page. That is chapter 7's work. All this chapter can do is put the pair on a pending list marked "needs a new field", instead of leaving the next person to guess again.
+The difference between the two items is not in the text; it is in business state. One is a charge after a subscription plan was cancelled, the other a charge after an order was cancelled before shipping. v1's package carries an id and a body and nothing else — no cancellation time, no charge time — so the pair cannot be separated at the page. That is chapter 7's work. All this chapter can do is put the pair on a pending list marked "needs two fields: cancellation time and charge time", instead of leaving the next person to guess again.
 
 Once the counterexample is written, the rule acquires a boundary: it covers q019 and q001, it does not cover q017. The three annotators' choices can now be counted in two places — inside the boundary by right and wrong, outside it by whether the item reached the pending list. Pooled together, the two treatments of q017 cancel out and the report says "agreement on this pair is low", which tells nobody what to change.
 
@@ -125,7 +125,7 @@ For instance: if `['account','other']` reappears next round, the sentence is "wh
 
 The frequency table rewards a second reading. Across the seven pairs, account appears four times (q018, q036, q037, q040), billing three, the rest twice or less. The signal is not a pair; it is the boundary of one class. And the rule v1 wrote for account is `account before billing when the message asks about access, not money`: not one of the four conflicts is account against billing. The rule was written in a direction where no conflict occurs.
 
-That is not bad luck. Authors write the rule for the neighbour they hold in mind; the conflicts land where the annotators actually read. The frequency table earns its place because it does not care which pair the author was thinking about. Those counts are hand-counted: compare `ann_a.json` with `ann_b.json` line by line, 60 items, 7 differ, then group by class.
+That is not bad luck. Authors write the rule for the neighbour they hold in mind; the conflicts land where the annotators actually read. The frequency table earns its place because it does not care which pair the author was thinking about. Those lines are the output of the command above: it groups the items where a and b disagree by class pair, printing each pair's count and its first three examples. Of the 60 items, 13 cells differ — 7 where the two gave different classes, 6 where B left the cell blank — and grouping them yields 7 pairs, one occurrence each.
 
 ## Merge before you add a rule
 
@@ -146,9 +146,9 @@ The repository holds a ready-made illustration. `round-1` and `round-1-clean` co
 ```text
 precedence v2
 1  refund before billing   : "did the money come back" -> refund | "how was it taken" -> billing
-   not applicable: q017 (both criteria hold; v1 fields cannot separate them)
-2  delivery before product : complaint about arrival -> delivery | about the item itself -> product
-   not applicable: q042 (arrived + broken in one sentence)
+   not applicable: q017 (both criteria hold; needs cancellation time + charge time)
+2  delivery before product : complaint about the delivery leg (not arrived / late / misdelivered) -> delivery | about the item itself -> product
+   not applicable: q042 (a broken seal is about the goods, not the delivery leg)
 3  account before billing  : asks about access -> account | asks about money -> billing
    not applicable: q005 (mentions "account", asks about a fee)
 4  abstain only when no named class and no catch-all fits; always with a reason code
@@ -163,5 +163,5 @@ Precedence makes ambiguous items decidable; it cannot show the class list itself
 1. Write the order as a table with three columns — order, criterion, counterexample. Adjectives ("pick the closest fit") carry no information at the page; they hand the decision back to intuition.
 2. The ladder's order is the content: specific, general, catch-all, abstain. Abstain first and coverage holes become an abstention rate; catch-all first and other eats every class.
 3. Frequency decides which rule to write: seven conflicts on seven pairs, maximum count 1, so this round earns none. A written trigger matters more than a rule.
-4. Every rule carries the case where it does not apply; the counterexample turns a judgement call into a countable event. q017 needs a new field, not a new rule.
+4. Every rule carries the case where it does not apply; the counterexample turns a judgement call into a countable event. q017 needs two fields, cancellation time and charge time, not a new rule.
 5. A pair that stays fifty-fifty across rounds should be merged, not governed. Changing a rule means a version bump and a fresh sample.

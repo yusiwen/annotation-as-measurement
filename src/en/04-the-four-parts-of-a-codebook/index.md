@@ -48,7 +48,7 @@ One rule keeps them honest: every include must point at a specific branch of the
 
 ## Boundaries: name a class that still exists
 
-The day the classes were merged, the change looked small. The story below is reconstructed on this book's six classes; the sequence is the one that happens.
+The day the classes were merged, the change looked small. The story below is reconstructed on this book's six classes; the sequence is the one that happens, and the merge occurred in another project, so its version numbers have nothing to do with the fixture.
 
 v1 had seven classes, and `complaint` overlapped `other` so reliably that the same grumbling ticket circulated between three people. So v2 deleted `complaint` and declared it merged into `other`. The commit touched two lines: one key removed from `labels`, `version` bumped from v1 to v2.
 
@@ -88,9 +88,15 @@ The second wrong version picks something far away: the `refund` counterexample i
 
 What works is close, but outside, with a sentence saying why:
 
-> Looks like `refund`, is not: `The refund for ORD-3789 was issued a month ago, but my card was charged again on Tuesday.` A refund, an order number, money — and the text asks why the charge came back. Label `billing`.
+> Looks like `refund`, is not: `The refund for ORD-7715 was issued a month ago, but my card was charged again on Tuesday.` A refund, an order number, money — and the text asks why the charge came back. Label `billing`.
 
-The source must be outside the packet: a previous round, a public ticket queue, or a minimal pair you build yourself. Note that none of the examples above came from the batch. The minimal pair earns its keep — copy a real item, change one word (`still pending` to `still charged`), and force the criterion to separate the two on that one word. If it cannot, the criterion is missing a field reference, which is Chapter 7's problem.
+The source must be outside the packet: a previous round, a public ticket queue, or a minimal pair you build yourself. The ORD-7715 line comes from a historic ticket in another project, and the minimal pair is built on the fly. q001 runs the other way — it is inside the batch, which is exactly why it can only serve as a negative example. The minimal pair earns its keep: copy one item, change a single word, and force the criterion to separate the two on that word —
+
+> label `billing`: `The refund for ORD-7715 was issued a month ago, but my card was charged again on Tuesday.`
+>
+> label `refund`: `The refund for ORD-7715 was issued a month ago, but my card was refunded again on Tuesday.`
+
+One word apart, `charged` and `refunded`. If the criterion cannot separate them, it is missing a field reference, which is Chapter 7's problem.
 
 ## One criterion per class
 
@@ -133,7 +139,7 @@ The untouched directory scores 7/8 (the other red line is `no unexplained blanks
 
 What counts as a version bump: editing a criterion, deleting a class, merging classes, changing precedence, changing what an abstention code means. What does not: adding reason codes, adding an evidence list (Chapter 7), fixing a typo. `round-1` and `round-1-clean` are the second kind — sixty identical items, A and B identical item by item, and the only difference is C filling four bare blanks with `ambiguous`. Two states of one version, two directories.
 
-A bump also owes one line: which already-labelled items it touched. That is the third column of the version table in Appendix B. Skip it and nobody can answer, next round, whether those labels still count.
+A bump also owes one line: which already-labelled items it touched. That is the last column of the version table in `docs/templates/codebook-card.md`. Skip it and nobody can answer, next round, whether those labels still count.
 
 ## One card per class
 
@@ -158,11 +164,12 @@ One card per page, so twenty classes is twenty pages. That is not documentation 
 env -u PYTHONPATH python3 -m aam.run demo
 ```
 
-Two lines are enough:
+Two stretches of that output are enough:
 
 ```text
 == the round ==
   items 60  labels 6  coverage-hole items 7
+…
   per class: billing 0.834  refund 0.936  delivery 0.878  account 0.733  product 0.877  other 0.730
 ```
 

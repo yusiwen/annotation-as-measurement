@@ -25,7 +25,7 @@ FIX = ROOT / "data" / "fixture"
 LABELS = ["billing", "refund", "delivery", "account", "product", "other"]
 TRUTH_PER_LABEL = 10
 
-# Fourteen stems per class so 60 items do not repeat verbatim. The pause cluster
+# Ten stems per class so 60 items do not repeat verbatim (6 classes x 10 = 60). The pause cluster
 # (7 items) is deliberately outside the codebook: it is the coverage hole.
 STEMS = {
     "billing": [

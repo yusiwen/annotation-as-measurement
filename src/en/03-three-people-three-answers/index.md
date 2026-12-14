@@ -10,7 +10,7 @@
 
 The afternoon the first round closes, three people put their sheets side by side, and one of two things happens. Raw agreement comes out at 0.950 and everyone wants to go home, or seven items do not match and the room starts arguing about who misread what.
 
-Both reactions are the same reflex: read the total first, then go looking for a person. This chapter reverses the order. Split into five buckets, read the conflicting texts, compute a coefficient last. What comes back is a different picture: five of the seven conflicts trace to a sentence the codebook never wrote, two trace to someone who did not look, and the 0.870 everyone was about to quote was computed after dropping six items — the six least agreed items in the whole round.
+Both reactions are the same reflex: read the total first, then go looking for a person. This chapter reverses the order. Split into five buckets, read the conflicting texts, compute a coefficient last. What comes back is a different picture: of the seven conflicts, five trace to something the codebook never wrote — one missing class, three missing boundary sentences, one rule whose trigger is a word off — and two trace to someone who did not look. The 0.870 everyone was about to quote was computed after dropping six items, and A and C disagree on all six, in one contiguous stretch where no class applies (q054–q059).
 
 Every number here comes from `data/fixture/round-1`: 60 messages, 6 classes, three sheets (A, B, C). It is a synthetic fixture and these are demo values, not measurements of any real system. It still earns its place as teaching material because it compresses "a first round" into three commands, and a reader who runs the same sequence on their own data will see the same shape come back.
 
@@ -69,11 +69,13 @@ First, you and your colleague agree on nineteen of twenty. Raw agreement 0.950, 
 
 Second, the independent sheet turns six of the twenty into work: four label differences and two blanks at q004 and q017. The blanks carry no reason code, which means that after the fact there is no way to count why he stopped — two of those six items cannot even be asked about.
 
-Third, three of the four label differences are one event. On q013, q016 and q019 both of you said refund and the independent sheet said other, other, product. You are not wandering across six classes; you are splitting on one word. A deviation that consistent is not a slip. It looks like a different reading of refund — not "anything about a refund" but "the money is already back" — and nothing in the codebook rules that reading out. That makes it a codebook gap rather than a personal failure. Confirming it does not need a coefficient; it needs one question: "how would you answer q016 for the customer?"
+Third, three of the four label differences are one event. On q013, q016 and q019 both of you said refund and the independent sheet said other, other, product. You are not wandering across six classes; you are splitting on one word. A deviation that concentrated is worth a question: perhaps he read refund differently — not "anything about a refund" but "the money is already back" — and nothing in the codebook rules that reading out. That makes it a codebook gap rather than a personal failure. Confirming it does not need a coefficient; it needs one question: "how would you answer q016 for the customer?"
+
+One limit: in the fixture these three items are random mislabels (preset accuracy 0.80), not a stable reading of C's. This paragraph demonstrates how to ask, not what C thought; on real data, this step is where a person's reading actually shows up.
 
 Fourth, q018 is the only item in twenty where all three answers differ: `Only one of the two items in ORD-2081 was refunded`. Other, account, refund. Everybody understood the sentence, and the sentence has two units in it and only one of them was refunded — a shape the codebook has no slot for.
 
-Now put the 0.950 back where it came from. The first twenty items contain three classes: billing 10, refund 9, other 1. Delivery, account and product do not appear until item twenty-one. On the last forty, kappa is 0.766 (n=34) — 0.143 below the first twenty. Same codebook, same two people, different items.
+Now put the 0.950 back where it came from. The first twenty items carry three classes in A's answers — billing 10, refund 9, other 1; B gave account on q018; and in both A's and B's sheets, delivery and product do not appear until item twenty-one. On the last forty, kappa is 0.766 (n=34) — 0.143 below the first twenty. Same codebook, same two people, different items.
 
 So the honest first finding is not "we agree". It is "we agree on this batch". Both halves go in the report, because the second half is the prefix every later number inherits, and reports usually publish only the first half.
 
@@ -157,21 +159,21 @@ The seventh hole, q060, stays in the denominator because B did not abstain and f
 
 ## Seven conflicts, four causes
 
-Read the seven conflicting items and sort them. `triage`'s `precedence_candidates` prints the top five by default (`limit=5`); the last two pairs have to be recovered by hand:
+Read the seven conflicting items and sort them. `triage` prints all seven pairs, each with an example; seven pairs, each appearing exactly once:
 
 | Item | Text (truncated) | A | B | C | Cause |
 |---|---|---|---|---|---|
 | q018 | Only one of the two items in ORD-2081 was refunded | other | account | refund | rule misses by a word |
-| q028 | … can it be expedited | delivery | billing | delivery | word boundary |
+| q028 | … can it be expedited | delivery | billing | delivery | no boundary written |
 | q036 | My account was locked after three attempts … | account | product | account | no anchor in text |
 | q037 | The app logged me out on every device … | account | refund | account | no anchor in text |
-| q040 | Someone changed my password, I did not receive a notification | delivery | account | account | word boundary |
-| q050 | The battery in ORD-4380 drains within an hour | billing | other | product | hole spilling over |
-| q060 | How do I temporarily stop deliveries without losing my discount | product | billing | delivery | hole spilling over |
+| q040 | Someone changed my password, I did not receive a notification | delivery | account | account | no boundary written |
+| q050 | The battery in ORD-4380 drains within an hour | billing | other | product | no boundary written |
+| q060 | How do I temporarily stop deliveries without losing my discount | product | billing | delivery | missing class |
 
-**Holes spilling into label space (q050, q060).** q050 is a defect plus a warranty question and no class owns it. q060 is the seventh pause item leaking out of the hole. Both are three-way splits where all three answers can be defended from the text. That is the signature of a coverage hole: nobody is wrong, three people each picked their own nearest class.
+**One missing class (q060).** q060 is the seventh pause item leaking out of the hole. Three-way split, and all three answers can be defended from the text. That is the signature of a coverage hole: nobody is wrong, three people each picked their own nearest class.
 
-**Word boundaries never written (q028, q040).** The only text the codebook contains about delivery is one precedence line — "complaint is about arrival, not the item". In q040, delivery means a notification that never arrived; whether "arrival" stretches to notifications was never decided. In q028, expedite is a dispatch request and the codebook does not contain the word. Neither is a mis-pick; both are undefined edges.
+**Three boundaries never written (q028, q040, q050).** The only text the codebook contains about delivery is one precedence line — "complaint is about arrival, not the item". In q040, delivery means a notification that never arrived; whether "arrival" stretches to notifications was never decided. In q028, expedite is a dispatch request and the codebook does not contain the word. Those two are the edges of a word. q050 is another layer: the text says only that the battery drains within an hour, labeling it `product` holds, and yet nobody ever wrote where `product` stops and `billing` starts — so the three raters each took their own nearest: billing, other, product. It is not a hole item (the holes are the seven pause requests, q054–q060); it is a class-to-class boundary nobody wrote.
 
 **A rule that fires one word too late (q018).** The first precedence rule reads "billing before refund when the message asks about a charge that was not refunded". It covers "not refunded". This item is "half refunded". The rule exists, its trigger is a word off, and because A ended on `other` the rule was never even called.
 
@@ -215,7 +217,7 @@ Sixty items do not show that a codebook generalises. They show that two people r
 ## Summary
 
 1. A first round produces a list of disagreements, not a score: 47 agreed, 7 conflicts, 6 right-side blanks, 0 left-side, 0 both-blank, summing to 60.
-2. Coefficients inherit their denominators: 0.870 is 47/54, and all six dropped items sit inside the seven coverage holes — the most contested block was removed silently.
+2. Coefficients inherit their denominators: 0.870 is 47/54, all six dropped items sit inside the seven coverage holes, and A and C disagree on every one of the six.
 3. `both_blank` resembles agreement, so it needs its own row; an agree/disagree implementation cannot show it.
 4. Five of seven conflicts have an anchor in the text and two do not, and the three existing precedence rules intersect none of the seven pairs — the fix is a criterion, not another precedence line.
 5. Rescoring the same items after a rewrite is calibration; round two needs a new sample or it measures memory.

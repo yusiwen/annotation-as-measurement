@@ -10,7 +10,7 @@
 
 Chapter 3 spread the round on the table: sixty items, three sheets, thirteen rows where the pair disagreed. This chapter does not re-sort those thirteen. It answers the next question — given that something is wrong, what do you touch first?
 
-"A low score" is a famously useless phrase. The same 0.870 can come from at least four different diseases: no class fits the item at all; a class fits and the annotator did not find it; two classes fit and nobody wrote down which wins; the criterion is right but two people both skipped that row. The prescriptions are four different objects — a new class, a different list order on the page, one precedence sentence, a different person. Applying the wrong one raises no error: it lowers next round's number in a way that carries no information.
+"A low score" is a famously useless phrase. The same 0.870 can come from at least four different diseases: no class fits the item at all; a class fits and the annotator did not find it; two classes fit and nobody wrote down which wins; the criterion is right but two people both skipped that row. The prescriptions are four different objects — a new class, a different list order on the page, one precedence sentence, a different person. Applying the wrong one raises no error; it lowers next round's number uninformatively.
 
 One structural fact first, or the arithmetic will not add up. Chapter 3's five-bucket table is computed **per pair**: it walks sheets a and b only. The third sheet's four blanks are not in that table at all — on q004, q017, q033 and q048 both a and b answered, and answered the same class, so a×b records agreement, while c skipped them. No cell in the report has room for that, because the report is about the pair. So this chapter handles thirteen plus four — seventeen rows — and the last four surface only when abstentions are counted per person.
 
@@ -29,15 +29,15 @@ Seventeen rows, six outlets. Read the round as one number and all six collapse i
 
 ## Three ratios before you turn any page
 
-Diagnosis starts with arithmetic, not with reading items, because the ratios decide which column to open. All three need their denominators:
+Diagnosis starts with arithmetic, not items, because the ratios decide which column to open. All three need their denominators:
 
 - share of abstentions carrying a code: 6/10 = 0.60;
 - abstention rate: 6/60 = 0.100 (`blank_rate` in `triage.split`);
 - label conflicts as a share of usable pairs: 7/54 = 0.130, where 54 = 47 + 7.
 
-The first decides whether the round can be diagnosed at all. 0.60 means four of ten abstentions arrived without a reason, and those four point at no column: each could be a coverage hole (like b's six) or a skipped row (like c's four). So before any attribution, the only move is to reread those four items, ask why the answer was withheld, and write a code. The cost is four items. Skip it, and "these may be boundary cases" ends up in a footnote, which is where unattributed data goes to die.
+The first decides whether the round can be diagnosed at all. 0.60 means four of ten abstentions arrived without a reason, and those four point at no column: each could be a coverage hole (like b's six) or a skipped row (like c's four). So before any attribution, the only move is to reread those four items, ask why the answer was withheld, and write a code. The cost is four items.
 
-The other two decide which page you open. Here 0.130 and 0.100 sit in the same decade, so neither outranks the other; what settles the order is a third judgement — whether the two columns are the same disease. This round they are. The seven coverage holes produced six blanks plus one forced label (q060, where b abstained and a and c forced it into product and delivery respectively). Seven of the thirteen anomalous rows come from one missing class. So coverage first, conflicts second, definitions last — not because definitions matter least, but because they cost most: rewriting a criterion touches historical labels, adding a class touches only the class list.
+The other two decide which page you open. Here 0.130 and 0.100 sit in the same decade, so neither outranks the other; what settles the order is a third judgement — whether the two columns are the same disease. This round they are. The seven coverage holes produced six blanks plus one forced label: q060, where A says product, B says billing and C says delivery, three people in three directions. It never became a blank, so it stayed in the denominator. Seven of the thirteen anomalous rows come from one missing class. So coverage first, conflicts second, definitions last — not because definitions matter least, but because they cost most: rewriting a criterion touches historical labels, adding a class touches only the class list.
 
 ## Three codes, three different repairs
 
@@ -93,7 +93,7 @@ A bare null costs in three layers, each more expensive than the last.
 
 **The denominator.** You do not know what those four are, so the abstention rate can only be reported as 6/60, and that 0.100 holds only under the assumption that the other four are not abstentions.
 
-**The direction.** Attribution has to name an outlet, and a bare null fits all four. b's six are a coverage hole; c's four cross two columns the moment they are read. Two diseases in one file, indistinguishable.
+**The direction.** Attribution has to name an outlet, and a bare null fits all four. b's six are a coverage hole; c's four cross two columns when read. Two diseases in one file, indistinguishable.
 
 **Reproducibility.** A coded abstention lets the next person rebuild the queue from the file; an uncoded one needs whoever wrote it to remember, and nobody does by then.
 
@@ -204,7 +204,7 @@ Order the queue with three tests.
 2. **Does it eat an existing class?** Look at a's answers on the six: account, account, billing, other, billing, product — four classes. Existing classes are already fighting over these items, so the new class does not invent demand; it turns fighting into routing. Widen billing instead ("anything about subscription fees") and it swallows all seven, while the half of pause that has nothing to do with money stays wrong.
 3. **Which old items change label?** That is the bill the next section pays: adding a class moves the boundary of every past answer, not just these seven.
 
-`q050` is a second candidate outside the seven — a quality defect plus a warranty claim, no class that fits, and the key does not mark it unlabelled. Items like this enter the queue tagged "read, not keyed", and the tag stays separate, or the denominator grows quietly.
+`q050` is a second candidate outside the seven — the text says only that the battery drains within an hour, so the quality defect is stated and the warranty claim is an inference, not in the text; no class fits it, and the key does not mark it unlabelled. Items like this enter the queue tagged "read, not keyed", and the tag stays separate, or the denominator grows quietly.
 
 Write the criterion and the boundary together, or the class is `other` under a new name. The criterion is the sentence above; the boundary has to name delivery (skipping one shipment) and billing (whether a paused period is charged), and has to say that cancelling remains a different act. Otherwise the class inflates into "anything subscription-related", the seven become one unjudgeable bucket, and every item in it needs its boundary judged again.
 

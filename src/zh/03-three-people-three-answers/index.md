@@ -10,7 +10,7 @@
 
 第一轮标注结束的那个下午，三个人把答案并排放到一张表上，通常只会发生两件事：你发现原始一致率是 0.95，于是想收工；或者你发现有七条对不上，于是开始讨论谁标错了。
 
-这两种反应共用同一个动作：先看总数，再找人。这一章要把顺序倒过来——先分解成五类，再逐条读原文，系数留到最后算。做完之后你会看到另一张表：七条对不上的里，五条是码本少了一句话，两条是有人没看全；而那个 0.870 是剔掉六条之后算出来的，剔掉的六条恰好是这一轮里最没共识的一段。
+这两种反应共用同一个动作：先看总数，再找人。这一章要把顺序倒过来——先分解成五类，再逐条读原文，系数留到最后算。做完之后你会看到另一张表：七条对不上的里，五条是码本没写——一条缺一个类、三条缺一句边界、一条的规则触发条件差一个词——两条是有人没看全；而那个 0.870 是剔掉六条之后算出来的，剔掉的六条里 A 与 C 全部不一致，且六条全落在无类可归的连续区间（q054–q059）。
 
 本章的数字全部来自 `data/fixture/round-1`：60 条消息、6 个类目、三份答案（A、B、C），是合成夹具的演示值，不是任何真实系统的实测。它之所以还能当教材用，是因为它把「第一轮」压缩成了三条命令；你在自己的数据上按同样的顺序做，会看到同样的形状。
 
@@ -69,11 +69,13 @@ q019 a refund b refund c product
 
 二，第三个人一进来，二十条里有六条要处理：四条标签不同，两条空白（q004、q017）。那两条空白没有理由码，事后只能逐条重读，等于六条里有两条连「他为什么没答」都问不出来。
 
-三，四条标签不同里，三条是同一件事。q013、q016、q019 上你和同事都判 refund，独立答案判 other、other、product。你们不是在六个类之间摇摆，是在同一个词上分岔——一个人偏离得这么集中，不像手滑，像他把 refund 读成了另一个东西：不是「涉及退款的一切询问」，而是「款已经退到账」。这个读法码本里没有一句话排除，所以它是码本的缺口，不是他的失误；但要确认这件事，你需要的不是系数，是问他一句「q016 你会怎么回客户」。
+三，四条标签不同里，三条是同一件事。q013、q016、q019 上你和同事都判 refund，独立答案判 other、other、product。你们不是在六个类之间摇摆，是在同一个词上分岔——一个人偏离得这么集中，值得查一查：也许他把 refund 读成了另一个东西，不是「涉及退款的一切询问」，而是「款已经退到账」。这个读法码本里没有一句话排除，所以它是码本的缺口，不是他的失误；但要确认这件事，你需要的不是系数，是问他一句「q016 你会怎么回客户」。
+
+限制一句：夹具里这三条是随机错标生成的（预设准确率 0.80），不是 C 的稳定读法；这一段演示的是该怎么问，不是 C 想了什么。换到真人数据上，这一步才真能读出一个人的读法。
 
 四，q018 是唯一一条三个人三个答案的：`Only one of the two items in ORD-2081 was refunded`。你判 other，同事判 account，独立答案判 refund。三个人都读懂了这句话，三个人给了三个答案——一条消息里有两个物品，只有一个退了，而「部分完成」在这份码本里没有位置。
 
-再把这个 0.950 放回去看：前二十条只出现了三个类（billing 10 条、refund 9 条、other 1 条），delivery、account、product 一条都没有，它们从第二十一条才开始。后四十条的 κ 是 0.766（n=34），和前二十条差 0.143。同一个码本、同两个人、只换了一批题。
+再把这个 0.950 放回去看：前二十条里 A 的答案只落在三个类（billing 10、refund 9、other 1），B 在 q018 上给了 account；在 A 与 B 的答案里，delivery 与 product 到第二十一条才出现。后四十条的 κ 是 0.766（n=34），和前二十条差 0.143。同一个码本、同两个人、只换了一批题。
 
 所以第一个结论不是「我们一致」，是「我们在这批题上一致」。这句话必须写全，因为它是后面每个数字的前缀，而报告里通常只有后半句。
 
@@ -157,21 +159,21 @@ B 在这六条上弃权，并给了理由码 `uncovered`，所以这六条事后
 
 ## 七条冲突，四种成因
 
-七条标签冲突，逐条读原文再分堆。`triage` 的 `precedence_candidates` 默认只印前五对（`limit=5`），少的两对要自己补：
+七条标签冲突，逐条读原文再分堆。`triage` 会把七对全部印出来，每对附一个例子；七对并列，各出现一次：
 
 | 条目 | 原文（截断） | A | B | C | 成因 |
 |---|---|---|---|---|---|
 | q018 | Only one of the two items in ORD-2081 was refunded | other | account | refund | 规则差一个词 |
-| q028 | … can it be expedited | delivery | billing | delivery | 词的边界 |
+| q028 | … can it be expedited | delivery | billing | delivery | 边界没写 |
 | q036 | My account was locked after three attempts … | account | product | account | 找不到落点 |
 | q037 | The app logged me out on every device … | account | refund | account | 找不到落点 |
-| q040 | Someone changed my password, I did not receive a notification | delivery | account | account | 词的边界 |
-| q050 | The battery in ORD-4380 drains within an hour | billing | other | product | 覆盖漏洞溢出 |
-| q060 | How do I temporarily stop deliveries without losing my discount | product | billing | delivery | 覆盖漏洞溢出 |
+| q040 | Someone changed my password, I did not receive a notification | delivery | account | account | 边界没写 |
+| q050 | The battery in ORD-4380 drains within an hour | billing | other | product | 边界没写 |
+| q060 | How do I temporarily stop deliveries without losing my discount | product | billing | delivery | 缺一个类 |
 
-**覆盖漏洞溢出的两条（q050、q060）**：q050 是质量缺陷加保修，六个类里没有一个是它；q060 是暂停订阅的第七条，溢到标签空间里来了。两条都是三个人三个答案，而三个答案都能从原文里找出理由——这正是覆盖漏洞的标志：不是有人错了，是三个人的「最接近」各自不同。
+**缺一个类的一条（q060）**：q060 是暂停订阅的第七条，溢到标签空间里来了。三个人三个答案，三个答案都能从原文里找出理由——这正是覆盖漏洞的标志：不是有人错了，是三个人的「最接近」各自不同。
 
-**词的边界没写的两条（q028、q040）**：码本里关于 delivery 的文字只有一条优先级——「complaint is about arrival, not the item」；q040 的 delivery 指的是「通知没有送达」，arrival 能不能扩到通知送达，没人写过。q028 的 expedite 是催单，码本里连这个词都没有。两条都不是选错，是词的边界没写。
+**边界没写的三条（q028、q040、q050）**：码本里关于 delivery 的文字只有一条优先级——「complaint is about arrival, not the item」；q040 的 delivery 指的是「通知没有送达」，arrival 能不能扩到通知送达，没人写过。q028 的 expedite 是催单，码本里连这个词都没有。这两条是词的边界。q050 是另一层：原文只有一句「电池一小时耗尽」，判 `product` 站得住，但 `product` 与 `billing` 之间没人写过「什么时候算商品缺陷、什么时候算收费争议」，于是三个人各取了不同的「最接近」——billing、other、product。它不是漏洞条目（漏洞是 q054–q060 那七条暂停请求），是一条没人写过的类间边界。
 
 **规则只对了一半的一条（q018）**：码本 v1 第一条优先级是「billing before refund when the message asks about a charge that was not refunded」——它管「没退」，而这条是「退了一半」。规则在，触发条件差一个词；再加上 A 用 other 收尾，规则根本轮不到被调用。
 
@@ -218,7 +220,7 @@ python3 -m aam.run demo
 ## 本章小结
 
 1. 第一轮的产出是分歧清单，不是分数：47 一致、7 冲突、6 条右侧空白、左空白 0、双方空白 0，五类之和 60。
-2. 系数跟着分母走：0.870 是 47/54；被排除的 6 条全在 7 个覆盖漏洞里，被拿掉的是争议最大的那段。
+2. 系数跟着分母走：0.870 是 47/54；被排除的 6 条全在 7 个覆盖漏洞里，A 与 C 在这六条上全部不一致。
 3. `both_blank` 长得像一致，所以要单独一栏；只印「一致／不一致」的实现看不见它。
 4. 七条冲突里五条能在原文找到落点、两条不能；三条已有优先级规则与七对冲突零交集——该改的是判据，不是再加一条优先级。
 5. 改完码本重标同一批题是校准轮；第二轮必须换样本，否则测的是记忆。

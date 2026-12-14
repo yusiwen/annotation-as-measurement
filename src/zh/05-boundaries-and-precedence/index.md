@@ -45,7 +45,7 @@
 
 第 1 层最难写对。写成“具体优先于笼统”没有用，没人知道哪个更具体。可用的写法是把“具体”变成可数的东西：判据要求你确认几件事。q036 判 account 只需确认“进不去”；判 product 要确认“货有问题”，而这条消息里根本没有货。数出来的差异才是判据，数不出来的差异是口味。
 
-阶梯还得能被反过来检验：一次改一层，看这一轮有没有条目因此改判。抽掉第 4 层（不许弃权），q054 从弃权变成 A 与 C 的 account／other 冲突——这一层在承重。交换第 1 层与第 2 层，没有条目改判：7 条冲突里只有 q036 落在两个具名类之间，而它在两种顺序下都判 account。找不到改判的条目，这一层在本样本上就是未测量的：它写在码本里，但没有任何实例证明它在承重。
+阶梯还得能被反过来检验：一次改一层，看这一轮有没有条目因此改判。抽掉第 4 层（不许弃权），q054 从弃权变成 A 与 C 的 account／other 冲突——这一层在承重。交换第 1 层与第 2 层，没有条目改判：七条冲突里只有 q036 的判决靠第 1 层的数判据分开（account 只需确认“进不去”，product 要确认“货有问题”，而这条消息里没有货），而它在两种顺序下都判 account。找不到改判的条目，这一层在本样本上就是未测量的：它写在码本里，但没有任何实例证明它在承重。
 
 值得注意的反面：这四层里能判的条目，标注员几乎不产生分歧。q020、q053 三个人全一致，q036 三人里两人一致。分歧集中在 q018、q054 这类条目上——它们的答案要么没被写下来，要么在码本里根本不存在。冲突的存在本身就是“这里没有可判规则”的证据，而不是“这里的人不认真”的证据。
 
@@ -68,7 +68,7 @@ q019 是 `The refund status for ORD-3789 has said pending for a month`，q001 �
 | 序 | 规则 | 判据（可判的那一半） | 不适用的情形 |
 |---|---|---|---|
 | 1 | 退款进度优先于支付异常 | 问“钱到没到”（pending、has not arrived、where is my refund）判 refund；问“钱怎么被收走”（charged twice、invoice shows、fee went up）判 billing | q017 “I cancelled order ORD-4018 before shipping but was still charged”：两个判据同时成立 |
-| 2 | 到货问题优先于商品问题 | 抱怨落在“没到／晚到／送错／包装破”，判 delivery；落在“东西不好用／不对版”，判 product | q042 “arrived with a broken seal”：arrived 与 broken 同在一句 |
+| 2 | 到货问题优先于商品问题 | 抱怨落在“没到／晚到／送错”（物流环节），判 delivery；落在“东西不好用／不对版”，判 product | q042 “The item in ORD-7615 arrived with a broken seal”：包装破归 product，三人一致，答案键也是 product |
 | 3 | 访问问题优先于计费问题 | 问“进不去”判 account；问“钱”判 billing | q005 “the monthly fee went up without any notice on my account”：出现 account，问的却是钱 |
 
 顺序表比形容词多三样东西：序（谁在前）、判据（凭什么判）、反例（什么时候不适用）。少任何一样，它就不是规则，是建议。
@@ -83,7 +83,7 @@ q019 是 `The refund status for ORD-3789 has said pending for a month`，q001 �
 
 q017 就是第 1 行的反例。`I cancelled order ORD-4018 before shipping but was still charged` 按字面问的是“钱怎么被收走”（取消了还被扣），该判 billing。A 和 B 都判了 refund，答案键也记 refund；而 q009 `I was billed for a plan I cancelled before order ORD-5904 shipped` 几乎是同一件事，三个人都判 billing，答案键也记 billing。
 
-两条消息的差别不在文本里，在业务状态里：一条是订阅计划取消之后的扣款，一条是订单发货前取消之后的扣款。v1 的包里只有 id 与正文两个字段，没有“取消时间”、“扣款时间”，所以这两条在页面上判不开——那是第 7 章的活。这一章能做的只有一件事：把它记进待判清单，写明“这一对需要新字段”，而不是让下一个人再猜一次。
+两条消息的差别不在文本里，在业务状态里：一条是订阅计划取消之后的扣款，一条是订单发货前取消之后的扣款。v1 的包里只有 id 与正文两个字段，没有“取消时间”、“扣款时间”，所以这两条在页面上判不开——那是第 7 章的活。这一章能做的只有一件事：把它记进待判清单，写明“这一对需要取消时间与扣款时间”，而不是让下一个人再猜一次。
 
 反例写清之后，规则第一次有了边界：它覆盖 q019 与 q001，不覆盖 q017。三个人在这三条上的选择因此可以分开统计——覆盖内的按对错算，覆盖外的按“是否进了待判清单”算。混在一起算，q017 上的两种处理互相抵消，最后得到一句“这一对一致性偏低”，谁也不知道该改哪里。
 
@@ -125,7 +125,7 @@ c: {'by_code': {}, 'uncoded': ['q004', 'q017', 'q033', 'q048'], 'total': 4}
 
 频次表还有一个读法，比逐对看有用：7 对里 account 出现 4 次（q018、q036、q037、q040），billing 出现 3 次，其余各 2 次或更少。真正的信号不是某个对，是 **account 这一个类的边界**。而码本 v1 给 account 写的规则是 `account before billing when the message asks about access, not money`——四次冲突里没有一次是 account 对 billing。规则写在了没有发生冲突的方向上。
 
-这不是巧合。作者写规则时想的是自己脑子里那对邻近的类，实际冲突落在标注员读到的另一侧。频次表的价值就在于它不关心作者想的是哪一对。这几行数是手数的：`ann_a.json` 与 `ann_b.json` 逐条比对，60 条，7 条不同，再按类目归并。
+这不是巧合。作者写规则时想的是自己脑子里那对邻近的类，实际冲突落在标注员读到的另一侧。频次表的价值就在于它不关心作者想的是哪一对。这几行是上面那条命令的输出：它把 a 与 b 不一致的条目按类目对归并，每对打印次数与前三个举例。60 条里 13 个格子不同：7 条两人给了不同的类、6 条 B 留空；按类目归并后是 7 对，每对 1 次。
 
 ## 能合并就别加规则
 
@@ -146,9 +146,9 @@ c: {'by_code': {}, 'uncoded': ['q004', 'q017', 'q033', 'q048'], 'total': 4}
 ```text
 precedence v2
 1  refund before billing   : "did the money come back" -> refund | "how was it taken" -> billing
-   not applicable: q017 (both criteria hold; v1 fields cannot separate them)
-2  delivery before product : complaint about arrival -> delivery | about the item itself -> product
-   not applicable: q042 (arrived + broken in one sentence)
+   not applicable: q017 (both criteria hold; needs cancellation time + charge time)
+2  delivery before product : complaint about the delivery leg (not arrived / late / misdelivered) -> delivery | about the item itself -> product
+   not applicable: q042 (a broken seal is about the goods, not the delivery leg)
 3  account before billing  : asks about access -> account | asks about money -> billing
    not applicable: q005 (mentions "account", asks about a fee)
 4  abstain only when no named class and no catch-all fits; always with a reason code
@@ -163,5 +163,5 @@ precedence v2
 1. 顺序要写成有“序、判据、反例”三列的表；形容词（“尽量判最贴切的类”）在页面上不提供任何信息，只把决定权交回直觉。
 2. 四层阶梯的顺序本身就是内容：具体 → 一般 → 兜底 → 弃权；先弃权会把覆盖漏洞变成弃权率，先兜底会让 other 吃掉每一类。
 3. 频次排名决定先写哪条：这一轮 7 条冲突落在 7 个类目对上、最大频次 1，所以一条规则都不该写；写清触发条件比写规则更重要。
-4. 每条规则必须带“本规则不适用的情形”，反例把拍脑袋变成可统计的事件；q017 需要的是新字段，不是新规则。
+4. 每条规则必须带“本规则不适用的情形”，反例把拍脑袋变成可统计的事件；q017 需要的是取消时间与扣款时间两个字段，不是新规则。
 5. 连续多轮里始终一比一的类目对要合并而不是加规则；改规则要升版本并换样本。

@@ -8,9 +8,9 @@
 
 ## Citation discipline
 
-**"Should" is not "was done".** GB/T 42755-2023 specifies which stages a labelling process ought to contain; it does not record whether they happened on your project. A clause may say the work was organised according to its process. It may not say the work "complies with GB/T 42755-2023" — that claim needs an audit you have not had.
+**"Should" is not "was done".** The scope clause of GB/T 42755-2023 says which stages a labelling process ought to contain; the standard does not record whether they happened on your project. A clause may say the work was organised according to its process. It may not say the work "complies with GB/T 42755-2023" — that claim needs an audit you have not had.
 
-**Standards set no thresholds.** None of the four texts below states a κ value, a sample width, or an acceptable abstention rate. The 0.667 line, the ±0.05 width and the 245 items come from this book and from Krippendorff's convention (Ch. 9, 11), not from any clause. When a threshold goes into a delivery note, label it a target and write the reason next to it.
+**Standards set no thresholds.** By their own scope clauses, none of the four texts below states a κ value, a sample width, or an acceptable abstention rate — on the GB/T 42755 side this appendix checked only the number, the title, the dates and the scope, not the clause numbers in the body, which is rule three above in action. The 0.667 line, the ±0.05 width and the 245 items come from this book and from Krippendorff's convention (Ch. 9, 11), not from any clause. When a threshold goes into a delivery note, label it a target and write the reason next to it.
 
 **When unsure of a clause number or a version, write less.** "The AI Act's requirements on training-data quality" cannot be wrong. "Article 10(3)(b)" can, and one wrong sub-clause invalidates the paragraph and casts doubt on the correct citations beside it. A missing number costs you precision; a wrong number costs you the paragraph.
 
@@ -42,7 +42,7 @@
 
 Part 3 states in its own scope that it defines no detailed process, methods or metrics. Cite it for "there is a management record", not for a particular measure.
 
-**What it does not cover.** Annotation itself — unit, criterion, blinding — sits outside it; that is GB/T 42755 and Chapters 4 to 10 of this book. It also sets no pass mark and gives no measurable definition of "representative".
+**What it does not cover.** 5259-4 gives organisational guidance on the annotation process; it does not say how to fix the unit, write the criterion, or construct the blinding — those three are GB/T 42755 and Chapters 4 to 10 of this book. It also sets no pass mark and gives no measurable definition of "representative".
 
 ## *National Vocational Skill Standard for Artificial Intelligence Trainers* (2021 edition, China)
 
@@ -56,7 +56,7 @@ Part 3 states in its own scope that it defines no detailed process, methods or m
 
 ## EU AI Act, Articles 10 and 53
 
-Regulation (EU) 2024/1689. The two articles govern different things and should not be cited in one breath.
+Regulation (EU) 2024/1689. The two articles govern different things and should not be cited in one breath. This section cites the original text in OJ L, 12.7.2024; the 2026 consolidated version deletes paragraph 10(5), which is where the sentence about special categories appears, and citations to Article 10(2) are unaffected.
 
 **Article 10 (data and data governance)** applies to high-risk AI systems: training, validation and testing data sets must be relevant, sufficiently representative and, to the best extent possible, free of errors and complete in view of the intended purpose, with appropriate statistical properties where relevant, and with an examination of possible biases that could affect health, safety or fundamental rights or lead to prohibited discrimination, plus measures to detect and mitigate them. Special categories of personal data may be processed for bias detection, subject to safeguards. **Article 53** applies to providers of general-purpose models: technical documentation, information for downstream providers, a copyright policy, and a publicly available summary of training content detailed enough to be useful. Article 53(1)(d) says *content used for training*, not training data, and the AI Office template published 2025-07-24 follows that wording — a list of the main data collections plus a narrative, not an itemised corpus. Models released under a free and open licence are exempted by Article 53(2) from the documentation and downstream-information duties; the summary and the copyright policy remain.
 
@@ -81,4 +81,4 @@ The last two rows are the only checkable rows in that table, and the only two th
 
 ## What this appendix does not prove
 
-A standard guarantees neither compliance nor quality. An acceptance clause citing all four texts correctly can still wave through 60 items, κ 0.842, and 11.7% of demand left unmodelled. None of the four texts contains a sentence that tells you whether that 11.7% is deliverable.
+A standard guarantees neither compliance nor quality. An acceptance clause citing all four texts correctly can still wave through 60 items, κ 0.842, and 11.7% of demand left unmodelled — by their own scope clauses, none of the four contains a sentence that tells you whether that 11.7% is deliverable.

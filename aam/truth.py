@@ -97,10 +97,11 @@ def dawid_skene(
     is the honest limit worth stating in the chapter.
 
     ``strength`` is the smoothing prior per cell. It exists so a never-observed
-    (vote, truth) pair does not become probability zero, and it is deliberately
-    small: with 60 items over 6 labels a prior of 1.0 shrinks every accuracy
-    estimate by roughly a quarter, which is a property of the estimator that a
-    report has to know about, not a bug.
+    (vote, truth) pair does not become probability zero, and it is deliberately small.
+    It is not free: on this fixture a prior of 1.0 shrinks every accuracy estimate by
+    about a third (0.936 -> 0.627 for the strongest rater). That is a property of the
+    estimator a report has to know about, not a bug, so ``aam.demo`` prints the 0.05,
+    0.5 and 1.0 rows side by side and the shrinkage is a reading rather than a warning.
     """
     q = len(labels)
     if q < 2 or len(sheets) < 2:

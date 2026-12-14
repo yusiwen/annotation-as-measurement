@@ -20,13 +20,13 @@ All three are shape problems. Put one person's answers where another can reach t
 
 In that server a person is one thing: the first path segment of the URL.
 
-`tokens_for()` does two things. If the store exists, read it; if not, mint and write it. The path is built in `main()` as `out / ".private" / "tokens.json"`, with `out` defaulting to `annotation/`.
+`tokens_for()` does three things: read, top up, rewrite atomically. The path is built in `main()` as `out / ".private" / "tokens.json"`, with `out` defaulting to `annotation/`.
 
-Tokens are minted once. `secrets.token_urlsafe(12)` is 96 bits, 16 characters encoded, and real links look like `http://127.0.0.1:8791/SgwsmBGHWrL2Ca_e/`. Because an existing file is returned instead of replaced, links survive restarts: two starts with the same `--out` on two ports left `tokens.json` at md5 `1809640b75e4672329b987b37d82c805` both times. That is scheduling, not neatness. A 150-item round takes each person two to three hours and routinely spans days; minting fresh tokens per start voids both links every time you restart, and the second sitting never happens.
+Tokens are minted once and then left alone. `secrets.token_urlsafe(12)` is 96 bits, 16 characters encoded, and real links look like `http://127.0.0.1:8791/SgwsmBGHWrL2Ca_e/`. An existing file is read, missing rows are appended, and the whole file is rewritten atomically (`.tmp`, then `os.replace`). The reproducible assertion: two starts with the same `--out` on two ports leave `tokens.json` byte-identical, links unchanged to the character. That is scheduling, not neatness. A 150-item round takes each person two to three hours and routinely spans days; minting fresh tokens per start voids both links every time you restart, and the second sitting never happens.
 
-`os.chmod(store, 0o600)` runs on first creation only, and `ls -l` shows `-rw-------`. The token is the credential — no account, no password, no reset. Whoever holds that file opens everyone's page, including the half-finished one. Containers get this wrong most often: default umask 022 means the file is 0644 without the chmod, readable by every user on the host.
+`os.chmod(store, 0o600)` sits outside the `if`, so every start sets it — idempotent, not a first-creation-only line — and `ls -l` shows `-rw-------`. The start that grows the file adds one layer: the `.tmp` is set to 0600 before `os.replace`, so the file is never briefly readable. The token is the credential — no account, no password, no reset. Whoever holds that file opens everyone's page, including the half-finished one. Containers get this wrong most often: default umask 022 means the file is 0644 without the chmod, readable by every user on the host.
 
-`--raters` applies only the first time. When the file exists, `count` is ignored and the rows are returned as found. Adding a third rater means editing the JSON by hand; `--raters 3` neither appends nor complains, it hands you the same two old links. Deliberate: adding a person must not void the links of people already working.
+`--raters` applies only when the file holds fewer rows than asked for: extra raters are appended, existing tokens and links are left alone, so neither a restart nor a new person voids a link. Removing a rater or rotating a token means editing the JSON by hand. Measure it: `--raters 1` then `--raters 3` prints `3 link(s)` and `tokens.json` goes from one row to three, A's token unchanged. Deliberate: adding a person must not void the links of people already working.
 
 Distribution is part of the construction. A link is a credential; one private message each. A group send is a send to everybody, and the recipient list is a roster.
 
@@ -84,7 +84,7 @@ An origin is a tuple: scheme, host, port. `http://10.4.19.7:8787`, `http://10.4.
 
 This dictates the order of operations. With answers in the browser, the address and the answers are one object: changing the port, adding a certificate, pointing a domain at the box all delete data. And that happens after "let two people try it" and before the real send — after somebody has spent time.
 
-Server-side storage removes half of it. Sheets live under `annotation/`, named by rater, indifferent to URLs, so a port change moves links, not answers. I checked that half: same `--out`, first on 8791 then 8792, same md5 for `tokens.json`, `ann_A.json` intact. Moving the address here costs a dead link (refused connection, or 404 on a token that no longer resolves), not lost work.
+Server-side storage removes half of it. Sheets live under `annotation/`, named by rater, indifferent to URLs, so a port change moves links, not answers. I checked that half: same `--out`, first on 8791 then 8792, `tokens.json` byte-identical, `ann_A.json` intact. Moving the address here costs a dead link (refused connection, or 404 on a token that no longer resolves), not lost work.
 
 A dead link is still expensive. One rule: **settle the final URL before sending links.** Four items — scheme (certificate or not), host (domain or IP), port (80/443 or high), and how long the round is valid. Change any one after links are out and you resend, by which time the second person is waiting on the third.
 
@@ -129,7 +129,7 @@ Three readings.
 
 The first line is B's ledger: 60 items, none answered. The script sends B only a reason code, no label, so 0 is right; A's one answer arrives in a separate request and the script then asserts A's `/status` shows 1.
 
-The second line is the verdict, printed only if eight assertions hold: two distinct tokens; B's form `action` points at B; each answer lands in its owner's sheet; an unknown token returns 404; `tokens.json` is mode 600. Any failure means a non-zero exit and a line beginning `[FAIL]`.
+The second line is the verdict, printed only if fourteen assertions hold, in five groups: two distinct tokens (2); B's page and form `action` both point at B (3); every answer and reason code stays with its owner (7); an unknown token returns 404 (1); `tokens.json` is mode 600 (1). Any failure means a non-zero exit and a line beginning `[FAIL]`.
 
 The third reading is coverage, and it is the one worth keeping. This script used to start with `--raters 1`, and in that mode it cannot see the defect that matters most: a form whose `action` is hard-wired to the server's first token, so B saves into A's sheet and is redirected to A's page. With one link there is no second person, and every assertion still passes. Switching to two raters found exactly that bug, and the code now builds the form from the token in the URL. The coverage of a test is itself something to test; a one-person smoke test checks routing, not blindness.
 

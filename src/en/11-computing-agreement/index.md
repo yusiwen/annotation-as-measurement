@@ -10,7 +10,7 @@
 
 Chapter 10 put each annotator behind a page nobody else could see. This chapter is the step after they come out: folding two answer sheets into one number.
 
-That step looks like arithmetic and is not. One 60-item round, one codebook, three annotators, and this repository will hand you 0.870, 0.783, 0.883, 0.842, 0.845, 0.749 and 0.695. Each of the seven can defend its definition, each would look unremarkable in a report, and no two of them mean the same thing. What you have to learn is not the formula; it is the decision each formula makes on your behalf.
+That step looks like arithmetic and is not. One 60-item round, one codebook, three annotators, and this repository will hand you 0.870, 0.783, 0.883, 0.842, 0.845, 0.844, 0.749 and 0.695. Each of the eight can defend its definition, each would look unremarkable in a report, and no two of them mean the same thing. The pair easiest to confuse is 0.845 against 0.844 — Gwet AC1 and Krippendorff α(A,B), same two raters, same 54 pairs, a thousandth apart. What you have to learn is not the formula; it is the decision each formula makes on your behalf.
 
 Every number below comes from the synthetic fixture in `data/fixture/`: 60 messages, six classes, annotators A, B and C — demonstration values for the mechanism, not measurements of any real system. What travels with you is recomputable: each number with a command that produces it, and a parenthesis stating its denominator.
 
@@ -42,7 +42,7 @@ Three numbers, three sentences. 0.900 is how many items got the same answer. 0.8
 
 Watch the denominator. It is not 50; it is 0.190. A reader who sees "κ = 0.474" supplies 50, and the quantity in their head is not the one you computed. What 0.474 says is: of nineteen available points, nine were used.
 
-This is why kappa is so often depressing on real annotation data. The more one class dominates, the closer pe creeps to 1, the narrower the available room, and a handful of disagreements is enough to push kappa under 0.5. Whether two people were reading the same definition is a separate question, and kappa does not answer it.
+This is why kappa disappoints on real annotation data: the more one class dominates, the closer pe creeps to 1, and a handful of disagreements pushes kappa under 0.5. Whether the two were reading the same definition is a separate question.
 
 ## Swapping the chance baseline: same po, 0.474 or 0.893
 
@@ -87,7 +87,7 @@ Now the real round: 60 items, A answered all of them, B left q054 through q059 e
 | B answered, A blank | 0 |
 | Both blank | 0 |
 
-"Blank" here is a property of the pair, not of the person. Seen from B's side the same six rows are an abstention, and an abstention carrying the reason code `uncovered`. Chapter 12 lives on that difference; for now, hold one thing: an abstention with a reason stays countable afterwards, a bare blank does not.
+"Blank" here is a property of the pair, not of the person. Seen from B's side the same six rows are an abstention, and an abstention carrying the reason code `uncovered`. Chapter 12 lives on that difference; hold one thing: an abstention with a reason stays countable afterwards, a bare blank does not.
 
 Three conventions follow from one table:
 
@@ -95,7 +95,7 @@ Three conventions follow from one table:
 2. Count blanks as disagreement, denominator 60: 47 / 60 = 0.783.
 3. Count blanks as agreement: 53 / 60 = 0.883.
 
-All three are correct, because all three denominators are correct. A report usually carries one, and the author usually cannot say which. The third convention has a darker ceiling too: if both annotators skip the same items and agree on everything else, blanks fill the numerator until it reaches 1.000 — which is exactly the 1.000 in Chapter 1, where each annotator skipped half the set and both skipped the same half. Here the both-blank count is zero, so the convention stops at 0.883 rather than 1.000.
+All three are correct, because all three denominators are correct. A report usually carries one, and the author usually cannot say which. The third convention has a darker ceiling too: if both annotators skip the same items and agree on everything else, blanks fill the numerator until it reaches 1.000 — which is exactly the 1.000 in Chapter 1. Here the both-blank count is zero, so the convention stops at 0.883.
 
 The real problem is not the choice among three. It is that these six blanks are not random. All six sit inside the seven coverage-hole items — the "can I pause my subscription" messages codebook v1 has no class for. Excluding blanks therefore removed the contested rows without saying so: 0.870 was computed on the remaining 54, and six of seven holes vanished that way. The seventh, q060, stayed in because B forced it into billing, against A's product and C's delivery.
 
@@ -111,15 +111,15 @@ The proportion 47/54, with a Wilson interval:
 
 Read it as: same process, same codebook, another 60 items, and raw agreement has reason to land anywhere between 0.76 and 0.94. A report that writes "0.870" with nothing after it claims knowledge of the third decimal while the first one is still unsettled.
 
-Why not the normal approximation? Because agreement reports live at the edge. With 54 of 54, the normal approximation returns [1.000, 1.000], a zero-width interval — and that is exactly how "100% accurate on 30 items" gets written. Wilson returns [0.963, 1.000]. Both assertions are in `tests/test_metrics.py`, one named `test_wilson_is_not_symmetric_at_the_edges`.
+Why not the normal approximation? Because agreement reports live at the edge. With 54 of 54, the normal approximation returns [1.000, 1.000], a zero-width interval — and that is exactly how "100% accurate on 30 items" gets written; Wilson returns [0.934, 1.000], its bound 0.066 short of 1. `test_wilson_is_not_symmetric_at_the_edges` pins the same fact at 100 of 100: Wilson [0.963, 1.000], the approximation [1.000, 1.000].
 
 Width is bought with items and there is no other currency. At p=0.87, 100 items buy a half-width of 0.066 and 200 items buy 0.047. At p=0.8, 100 items give 0.078 and 200 give 0.055, while ±0.05 needs 245 items — against a corpus of 60, which is 408% of it (Chapter 9). On a 60-item corpus the honest line is "0.870 [0.756, 0.936]", not "0.870".
 
-The interval attaches to raw agreement alone, because raw agreement is the only quantity here with an unambiguous denominator. Intervals for kappa and alpha want a bootstrap, which this book does not implement: unmeasured. Bolting the raw-agreement interval onto a kappa is just false precision wearing a different hat.
+The interval attaches to raw agreement alone, because raw agreement is the only quantity here with an unambiguous denominator. Intervals for kappa and alpha want a bootstrap, which this book does not implement: unmeasured.
 
 ## Per class: 0.842 is nobody's score
 
-A pooled coefficient can be held up by the big classes or dragged down by a small one, and the pooled number cannot tell you which happened. So compute one-vs-rest, per class, all on the same 54 pairs:
+A pooled coefficient can be held up by a big class or dragged down by a small one, and it cannot tell you which happened. So compute one-vs-rest, per class, all on the same 54 pairs:
 
 | Class | κ (one-vs-rest) | n | Both said it | Only A | Only B |
 |---|---|---|---|---|---|
@@ -140,13 +140,13 @@ The one to look at is "other": 0.730, the lowest, resting on three items both an
 
 Kappa is defined for two annotators, no missing ratings, one label per item. Break any of the three and you are on Krippendorff's alpha; break all three and stop computing until you have fixed the design.
 
-Missing ratings. Alpha works from a coincidence matrix, and a unit enters it as long as two ratings survive. One annotator's absence does not delete the item — precisely the property kappa lacks.
+Missing ratings. Alpha works from a coincidence matrix, and a unit enters it as long as two ratings survive: one absence does not delete the item, which is precisely what kappa lacks.
 
 More than two annotators. With three, kappa exists only pairwise, and you then face a question with no accepted answer: how to combine three pairwise kappas into one number.
 
 Multi-valued annotation. An item carrying several labels, or a unit that is a span whose boundaries can partly overlap. This book handles spans with tolerance instead (0.750 strict, 0.967 at ±1 character); the multi-valued form of nominal alpha is not implemented here, so: unmeasured.
 
-Fleiss' kappa is the usual substitute, and it has a hard requirement: every item must carry a full set of ratings. One missing rating drops the entire item. On this round the price is concrete.
+Fleiss' kappa is the usual substitute, and it has a hard requirement: every item must carry a full set of ratings. One missing rating drops the entire item.
 
 Of 60 items, B is missing on 6 (the abstentions over the coverage holes) and C is missing on 4 (q004, q017, q033, q048 — bare blanks). Only 50 items have all three ratings, so 16.7% is discarded. Fleiss over those 50 items is 0.749; alpha over all 60 is 0.695. Same three-rater design, 0.054 apart.
 
@@ -156,7 +156,7 @@ One symbol trap remains. With two annotators Fleiss reduces to Scott's pi — 0.
 
 ## One dataset, two denominators: 0.844 and 0.695
 
-This is the part of the chapter worth keeping. The demo report prints two alphas side by side:
+This is the part worth keeping. The demo report prints two alphas side by side:
 
 | Denominator | Two annotators a×b | Three annotators a×b×c |
 |---|---|---|
@@ -165,11 +165,11 @@ This is the part of the chapter worth keeping. The demo report prints two alphas
 
 The gap is 0.149. The tempting explanation is "different denominators: the three-rater version includes the seven items with no class, and it includes C's abstentions". That is half right, and not the half you would guess. Take it apart.
 
-Hold the annotators fixed and change only the item set. Two raters move 0.844 to 0.864, a shift of 0.020. Three raters move 0.695 to 0.782, a shift of 0.087. That slice belongs to the denominator: the seven coverage holes enter alpha's coincidence matrix, B abstains on them, A and C each force a class, and on those six items A and C differ every single time — six items, six disagreements (q054: A says account, C says other; the other five pairs differ too). Alpha books all of them as genuine disagreement.
+Hold the annotators fixed and change only the item set. Two raters move 0.844 to 0.864, a shift of 0.020. Three raters move 0.695 to 0.782, a shift of 0.087. That slice belongs to the denominator: the seven coverage holes enter alpha's coincidence matrix. B abstains on q054–q059 but not on q060, where it forces billing against A's product and C's delivery; and on those six items A and C differ every time (q054: A account, C other; the other five likewise). Alpha books all of them as genuine disagreement.
 
 Hold the item set fixed at 53 and add a third person. 0.864 becomes 0.782, a shift of 0.082. That slice belongs to C, whose accuracy is 0.857 against A's 0.943 and B's 0.906 (the aggregating block of the demo). One of three annotators judging differently is enough to move alpha.
 
-The two slices sum to 0.169, larger than the 0.149 total — alpha is not additive, and the two causes interact. So the accurate sentence is: **roughly half the gap is the denominator and half is the extra person**. "It's mostly the denominator" quietly charges C's disagreements to the coverage holes.
+The slices do not add, and 0.169 is not a total to beat: it is the 0.695 → 0.864 path, which ends on the 53-item, two-rater cell, not on 0.844. What is recomputable is the interaction — the same swap of raters costs 0.149 on 60 items and 0.082 on 53, 0.067 apart. So **half the gap sits in the denominator (0.087), half in the extra person (0.082)**, with 0.067 of interaction between them; "mostly the denominator" charges C's disagreements to the holes.
 
 The conclusion survives and strengthens: there is no approximate relationship between 0.844 and 0.695, and no correction factor. They answer different questions — two people executing 60 items, three executing the same data. Printing them on one line is an error.
 

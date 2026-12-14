@@ -12,7 +12,7 @@ Chapter 5 settles who wins when two classes both fit. This chapter backs up one 
 
 The codebook in this repository says nothing about it. `data/fixture/round-1/codebook.json` carries `labels`, `precedence`, `abstain` and `version`. There is no `unit` key. Every downstream number — 0.870, 0.842 — rests on an assumption nobody wrote down: one label equals one message. For a 60-message task it happens to hold, which is exactly why nobody notices it is an assumption.
 
-Unit is not formatting. It fixes the denominator. Whether agreement divides by items, sentences, boxes or candidate entity pairs, a new unit means a new denominator — and the two numbers look identical in a report, both three decimals between zero and one.
+Unit is not formatting; it fixes the denominator. Whether agreement divides by items, sentences, boxes or candidate entity pairs, a new unit means a new denominator — and the two numbers look identical in a report, both three decimals between zero and one.
 
 Who pays for the missing sentence has a clean answer in this fixture. Same texts, same two people, one task: extract the order number. Strict agreement is 0.750 (a demonstration value from a synthetic fixture). Of the 15 items that disagree, 13 differ by a single character: B's span includes one leading space, `" ORD-2507"` against `"ORD-2507"`. The codebook never said whether a leading space belongs inside the span, so those 13 items land in the report as B being sloppy. Nobody knows whether B is sloppy. What is known is that one missing sentence books 21.7% of the items as annotator error.
 
@@ -33,11 +33,11 @@ Down that column the denominator slides from outside the annotation to inside it
 
 Message-level agreement has a denominator fixed by sampling. Sixty is sixty, both annotators share it, and that is what makes a message-level κ mean anything.
 
-The first collapse is at sentence level, in segmentation. Two people split one paragraph and can end with different sentence counts: full stops, semicolons, the dot in an abbreviation, a list line break — each is a judgement. Different denominators, no defined proportion. You have to measure segmentation agreement first, and that needs a unit of its own (align on sentence starts, or score character F1?). Every sentence-level project hits this wall in week one.
+The first collapse is at sentence level, in segmentation. Two people split one paragraph and can end with different sentence counts: full stops, semicolons, the dot in an abbreviation, a list line break — each is a judgement. Different denominators, no defined proportion. You have to measure segmentation agreement first, and that needs a unit of its own (align on sentence starts, or score character F1?).
 
 At box level the denominator is the instance count, and the annotator produces it by drawing. So box agreement is not a proportion but a matching: pair boxes one-to-one by IoU, count what pairs as "both marked this object", push the rest into over-marked and missed. Whether those buckets enter the denominator is a separate decision, shaped like chapter 11's question about blanks.
 
-For spans the denominator is the item count while the verdict is per range; the one-to-one matching is described below.
+For spans the denominator is the item count while the verdict is per range; matching comes below.
 
 Entity pairs produce impressive numbers for free. With n entities there are n(n−1) ordered pairs and almost all mean nothing. Twenty entities give 380 candidates; if the true edges number 30, then on the 350 negatives both annotators do nothing and therefore agree: 350/380 = 0.921 is where this dataset starts, not what it achieved (arithmetic, not a fixture reading). Pair-level raw agreement is governed by the negative rate, and the negative rate by the candidate rule — so the metric measures your candidate generator, not your annotators.
 
@@ -57,7 +57,7 @@ Multi-label adds a free parameter: cardinality. One annotator writes one label, 
 
 Both need precedence, in different shapes. Single-label needs a precedence table: who wins when both classes fit — chapter 5's four-rung ladder. Multi-label needs three things: a cardinality cap written as a number ("at most 2"), a primary label, and the sentence "the primary label is chosen by the same precedence table". Drop that third sentence and the primary label becomes another act of free discretion, only better hidden — in the report it looks like the output of a rule.
 
-Two mechanical points. Store sets in a fixed order: `{refund, billing}` and `{billing, refund}` are the same set, but a literal comparison scores a disagreement. This book's span comparison sorts inside `clean()` for that reason: sorting deletes a meaningless degree of freedom. And change the cardinality, change the coefficient: multi-valued agreement needs nominal α in its multi-value form, which this repository does not implement, so that number is **unmeasured** here (same gap as chapter 11).
+Two mechanical points. Store sets in a fixed order: `{refund, billing}` and `{billing, refund}` are the same set, but a literal comparison scores a disagreement. This book's span comparison sorts inside `clean()`: sorting deletes a meaningless degree of freedom. And change the cardinality, change the coefficient: multi-valued agreement needs nominal α in its multi-value form, which this repository does not implement, so that number is **unmeasured** here (same gap as chapter 11).
 
 ## Boxes: four rules you can paste into a codebook
 
@@ -71,7 +71,7 @@ Three, truncation. Rule: **an instance crossing the frame edge is labelled only 
 
 Four, small objects. Rule: **instances whose shorter side is under 8 px go to the ignored set, neither positive nor negative.** Eight pixels is another example value. The threshold changes the denominator directly: 8 and 16 give different recall for the same model, and by how much this book has not measured (**unmeasured**). Write it not because it is correct but because it must be a number: "skip the tiny ones" is not a rule at the page, since tiny is whatever each annotator decides.
 
-Three conventions make "the box is correct" definable: coordinate order (x1, y1, x2, y2), whether the bottom-right edge counts (half-open or closed), integers or floats. Plus the matching threshold: IoU 0.5 or above pairs two boxes. Those four numbers define the unit.
+Three conventions make "the box is correct" definable: coordinate order (x1, y1, x2, y2), whether the bottom-right edge counts (half-open or closed), integers or floats. Plus the matching threshold: IoU 0.5 or above pairs two boxes.
 
 ## Spans: one sentence of policy, one number of tolerance
 
@@ -79,9 +79,9 @@ A span task hides two decisions, and codebooks usually record neither.
 
 **Boundary policy, one sentence**: the span starts at the first character of the entity and ends one position past its last character; a leading space, trailing punctuation and articles are not included. One sentence settles spaces, punctuation and articles at once, because it gives a single start-and-end criterion instead of three exceptions.
 
-**Tolerance, one number**: plus or minus one character, applied only to "the boundary is close", never to "does it exist". "A small offset is allowed" is useless, because small is decided by whoever judges, and the judges are two different people.
+**Tolerance, one number**: one character at each end — start and end judged separately, so not a length difference — and only between the pair the greedy match produced; it settles "the boundary is close", never "does it exist". "A small offset is allowed" is useless, because small is decided by whoever judges, and the judges are two different people.
 
-The 13 disagreements in this fixture are what that sentence is worth. B's span carries the leading space, and strict agreement reads 0.750. Write the policy the other way — "include the leading space" — and strict agreement is still 0.750. Not one digit moves; all that changes is which side is recorded as the error. That is the point to carry out of this section: **the metric has no opinion about who is right.** 0.750 says the two annotators disagree, not who is wrong. The policy decides whose name goes on the error list, so a vague policy silently blames whoever was more careful.
+The 13 disagreements in this fixture are what that sentence is worth: strict agreement reads 0.750. Write the policy the other way — "include the leading space" — and strict agreement is still 0.750. Not one digit moves; all that changes is which side is recorded as the error. That is the point to carry out of this section: **the metric has no opinion about who is right.** 0.750 says the two annotators disagree, not who is wrong. The policy decides whose name goes on the error list, so a vague policy silently blames whoever was more careful.
 
 Token offsets bind the policy to one tokenizer: change it and every historical offset moves, which retires the old data. Pre-annotation is worse, since the model's offsets belong to its tokenizer. This fixture uses characters.
 
@@ -98,7 +98,7 @@ tol=1: exact 0.750  agrees 0.967  {"exact": 45, "near": 13, "none": 2, "overlap"
 
 Both lines carry `exact` 0.750, and that is not a typo: tolerance cannot make an item byte-identical. What it buys is the second column — `agrees 0.967`, i.e. (45 + 13) / 60 = 58/60. Left is byte-identical pairs; right is agreement inside the declared tolerance.
 
-Both columns must print together: the first version printed `exact` alone, so both readings said 0.750 and the switch looked useless while thirteen items had already moved.
+Both columns must print together: the first version printed `exact` alone, so both readings said 0.750 and the switch looked useless while thirteen items moved.
 
 `compare_item` in `aam/spans.py` decides one item in a fixed order:
 
@@ -107,15 +107,16 @@ Both columns must print together: the first version printed `exact` alone, so bo
 3. Only one side empty → `none`. That is a disagreement about existence, not about boundary; the two defects do not belong in one bucket.
 4. Identical sets → `exact`.
 5. Otherwise a greedy one-to-one matching: best IoU, ties to the earliest start, pair removed from the pool.
-6. Per pair: every boundary within tolerance and not identical → `near`; else IoU at least 0.5 → `overlap`; else → `none`.
-7. Anything left in the pool → `overlap`. Over-marking costs you.
-8. The item takes its worst pair, ordered exact, near, overlap, none.
+6. Per pair: both ends within tolerance and not identical → `near`; else IoU at least 0.5 → `overlap`; else → `none`.
+7. If A has more spans than B, so the pool empties first, the item is `none` at once — the worst so far is discarded.
+8. Anything left in the pool → `overlap`. Over-marking costs you.
+9. The item takes its worst pair, ordered exact, near, overlap, none.
 
-The order inside step 6 is the crux: `near` is tested before `overlap`. At tolerance 1 those 13 items have IoU 0.889 — comfortably over 0.5, which is why they read `overlap` at tolerance 0 — and now they are labelled `near` before IoU is consulted. Characters, offsets and IoU are unchanged. Only the bucket moved.
+The order inside step 6 is the crux: `near` is tested before `overlap`. At tolerance 1 those 13 items have IoU 0.889 — comfortably over 0.5, which is why they read `overlap` at tolerance 0 — and now they are labelled `near` before IoU is consulted. Only the bucket moved.
 
 So 0.967 is not an improvement in precision. It is the same answers under a different policy, with 13 items carried from overlap into near. "Tolerance raised agreement to 0.967" is false; the true sentence is "at a tolerance of one character, agreement is 0.967".
 
-The two readings are not comparable, and the direction is fixed: as tolerance grows exact can only stay the same (an identical pair is always near) and the near set contains the exact set, so `agree_share` is monotone non-decreasing. It shows a trend, not a comparison: it cannot share a table with someone else's 0.967 unless unit, boundary policy and tolerance all match.
+The two readings are not comparable, and the direction is fixed: as tolerance grows, exact cannot change and near only grows, so `agree_share` = exact + near is monotone non-decreasing. It shows a trend, not a comparison: it cannot share a table with someone else's 0.967 unless unit, boundary policy and tolerance all match.
 
 ## Both sides empty is also an answer
 

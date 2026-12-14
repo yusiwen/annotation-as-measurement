@@ -16,13 +16,13 @@ Every number below is a demonstration value from the synthetic fixture under `da
 
 ## The first three checks: can these sheets be scored
 
-`aam/accept.py` is 149 lines with four constants: `MIN_RATERS = 2`, `KAPPA_FLOOR = 0.667`, `PER_CLASS_FLOOR = 0.40`, `MIN_PER_CLASS = 3`. All eight checks go through one `add(name, ok, detail, proves)`, which forces each of them to answer four questions: what is it called, did it pass, why, and what does it prove.
+`aam/accept.py` is 164 lines with four constants: `MIN_RATERS = 2`, `KAPPA_FLOOR = 0.667`, `PER_CLASS_FLOOR = 0.40`, `MIN_PER_CLASS = 3`. All eight checks go through one `add(name, ok, detail, proves)`, which forces each of them to answer four questions: what is it called, did it pass, why, and what does it prove.
 
 ### 1. two raters
 
 The condition is one line, `len(sheets) >= 2`; the detail names the sheets it found.
 
-What it proves: agreement exists as a quantity here. With one sheet kappa is undefined, and the next four checks never execute — the code nests them inside `if len(sheets) >= 2:`. The real job of this check is not "at least two people". It sets the denominator: with a single sheet the report prints four checks, concludes `3/4 checks passed`, and exits 1.
+What it proves: agreement exists as a quantity here. With one sheet kappa is undefined, and the next four checks never execute — the code nests them inside `if len(sheets) >= 2:`. The real job of this check is the denominator: with one sheet the report prints four checks, concludes `3/4 checks passed`, exits 1.
 
 Delete `ann_b.json` and `ann_c.json` from the clean round and that is exactly what you get: `3/4 checks passed`, exit 1.
 
@@ -36,9 +36,9 @@ What it proves: the sheets are about the same items. When ids do not line up not
 
 `triage.abstentions` walks each sheet and splits the nulls in two. A `null` carrying a reason code (`uncovered`, `missed`, `ambiguous`) is a decision. A `null` carrying nothing is a hole. The first kind is counted in `10 abstention(s)`; the second is named in `4 without a reason`.
 
-The sentence the code attaches to this check is "the coefficient is computed on items somebody actually judged". In this chapter that sentence has to be rewritten. In the fixture, the round where this check fails yields the same coefficient as the round where it passes: kappa is 0.842 both times. The four unexplained abstentions belong to rater C, and the coefficient is computed over A and B alone. What the check can actually reject is narrower: somebody's decision left no reason behind, so the abstention rate cannot be counted.
+The sentence the code attached to this check was "the coefficient is computed on items somebody actually judged", which does not match what it refuses: the round where it fails yields the same coefficient as the round where it passes, because the four unexplained abstentions belong to rater C and the coefficient is computed over A and B alone. What it can actually reject is narrower — somebody's decision left no reason behind, so the abstention rate cannot be counted.
 
-Written honestly, the sentence is: every item without a label carries a reason we can tabulate. The proof sentence has to match what the check can reject, not what its author hoped to say. Where the two drift apart, the check waves through exactly the case it was built for.
+The sentence now reads **every item without a label carries a reason we can tabulate**, and two tests hold it: `test_defective_round_fails_on_the_unexplained_blanks` requires this round still to be refused, `test_every_check_states_what_it_proves` requires every check to have a sentence. The rule is unchanged: a proof sentence matches what the check can reject, not what its author hoped to say; where the two drift apart the check waves through exactly the case it was built for.
 
 ## The middle three: do the numbers hold up
 
@@ -48,7 +48,7 @@ Written honestly, the sentence is: every item without a label carries a reason w
 
 What it proves: two people can execute this codebook. It does not prove they were right; agreement does not answer correctness, which needs an external anchor (Chapter 13).
 
-The 0.667 is not arbitrary: it is Krippendorff's floor for tentative conclusions, 0.800 for conclusions you can lean on. The book uses it as a tripwire because it does not move when the schedule does.
+The 0.667 and 0.800 lines are Krippendorff's convention for α (α ≥ 0.800 to rely on, 0.667–0.800 exploratory). The book uses them as a tripwire because they do not move when the schedule does; but they belong to α, not κ, and applied to κ they throw away Chapter 1's usable codebook at κ 0.474 and po 0.900 (Chapter 11).
 
 The `6 dropped` in that line deserves a pause. Of 60 items, rater B abstained on six with `uncovered` (q054–q059, the subscription-pause cluster). Those six are excluded, not scored as disagreement. Exclusion raises a coefficient, so the count has to sit in the parenthesis; without it, 0.842 arrives from nowhere.
 
@@ -58,7 +58,7 @@ The `6 dropped` in that line deserves a pause. Of 60 items, rater B abstained on
 
 What it proves: no class is being carried by the pooled number. A pooled 0.842 is compatible with one class at 0.95 and another at 0.10, and the class at 0.10 is usually the one the dataset exists to serve.
 
-The fixture passes with room to spare: per class the values run 0.730 to 0.936 against a floor of 0.40. That gap is not a result — the floor only catches a class that has stopped existing, where a kappa near zero means the raters guess separately inside it.
+The fixture passes with room to spare: per class the values run 0.730 to 0.936 against a floor of 0.40. That gap is not a result — the floor only catches a class that has stopped existing, where a kappa near zero means the raters guess separately.
 
 A field-level trap: on success the detail reads `all classes at or above floor` and prints no numbers — the verdict is there, the evidence is not.
 
@@ -68,7 +68,7 @@ Group the non-null answers onto **items**, per label; any label carried by fewer
 
 What it proves: the number attached to this class is not one judgement wearing a statistic. Kappa is a ratio, and a single judgement can produce one — 1.000 or nan, neither informative. Support is the minimum condition for calling the value a measurement.
 
-This check was written wrong once, and the mistake is worth keeping. It counted *judgements*: one item rated by three people was three, so a class occurring exactly once could pass — precisely what the check exists to refuse. Counting distinct items makes that case 1. `test_a_class_supported_by_one_item_three_times_is_refused` builds it: six items, three raters, one class seen once, and the check must refuse.
+This check was written wrong once, and the mistake is worth keeping: it counted *judgements*, so one item rated by three people was three, and a class occurring exactly once could pass — precisely what the check exists to refuse. Counting distinct items makes that case 1, and `test_a_class_supported_by_one_item_three_times_is_refused` builds it: six items, three raters, one class seen once, and the check must refuse.
 
 Why it cannot be folded into check 5: check 5 asks whether the value is high, check 6 asks how many items hold it up. A one-item kappa can be high or undefined, and neither belongs in a report.
 
@@ -103,7 +103,7 @@ Two halves must hold together: the three sheets agree with each other, and they 
 
 What it proves: the answers were collected against the definitions delivered with them, not against an earlier copy.
 
-The check did only the first half when it was written, and this chapter caught it. Set `version` to `v9` in `codebook.json` while the sheets still say `v1`, and the old check returned 8/8 with exit 0, byte-identical to the clean run. Its proof sentence was larger than the code — the first kind of decoration this book exists to catch.
+The check did only the first half when it was written: set `version` to `v9` in `codebook.json` while the sheets still say `v1`, and the old check returned 8/8 with exit 0, byte-identical to the clean run. Its proof sentence was larger than the code — the first kind of decoration this book exists to catch.
 
 The fix does two things: widen the comparison to sheets-against-codebook, and add a negative control. `scripts/accept-selftest.py` breaks a copy of the clean fixture in four places on every run, starting with v9. If any control fails to refuse, it exits non-zero and `scripts/verify.sh` goes red.
 
@@ -115,7 +115,7 @@ ok   a single sheet: two raters refused (1 failing check(s))
 ok   stale id from an older packet: sheets match packet refused (1 failing check(s))
 ```
 
-Controls two and three prove two further things: a class declared and never used is refused by check 6, and with a single sheet the fourth through sixth checks never enter the report at all — the verdict becomes 3/4 rather than "all passed". That is what "a check is worth what it can refuse" means, and refusal has to be demonstrated by an actual refusal, never by a sentence.
+Controls two and three prove two further things: a class declared and never used is refused by check 6, and with a single sheet checks three through six never enter the report — the verdict becomes 3/4 rather than "all passed". Refusal has to be demonstrated by an actual refusal, never by a sentence.
 
 ## The exit code is the deliverable
 
@@ -133,7 +133,7 @@ $ env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1
 7/8 checks passed
   - two raters: proves agreement can be computed at all
   - sheets match packet: proves the sheets are about the same items
-  - no unexplained blanks: proves the coefficient is computed on items somebody actually judged
+  - no unexplained blanks: proves every item without a label carries a reason we can tabulate
   - agreement above floor: proves the codebook is executable by two people
   - per-class reported: proves no single class is being carried by the pooled number
   - every class has support: proves each class's number is a measurement, not a single judgement
@@ -157,7 +157,7 @@ $ env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1-clean
 8/8 checks passed
   - two raters: proves agreement can be computed at all
   - sheets match packet: proves the sheets are about the same items
-  - no unexplained blanks: proves the coefficient is computed on items somebody actually judged
+  - no unexplained blanks: proves every item without a label carries a reason we can tabulate
   - agreement above floor: proves the codebook is executable by two people
   - per-class reported: proves no single class is being carried by the pooled number
   - every class has support: proves each class's number is a measurement, not a single judgement
@@ -173,7 +173,7 @@ The two directories differ in one place: `ann_c.json` gained four keys in `notes
 
 That is what "the exit code is the deliverable" means. What ships is not better data but one fact — four holes became four decisions — encoded as an integer. Anyone on any machine gets the same integer.
 
-The corollary: a check that cannot refuse is decoration. There is a cheap test — **manufacture its failure condition once**. That is now a script, `scripts/accept-selftest.py`, which breaks a copy of the fixture in four places — from a missing sheet to a codebook bumped while the sheets stay behind. All four must refuse; if one does not, the script exits non-zero and `verify.sh` goes red. When this chapter was written, the fourth could not refuse — the script caught it, and it was fixed.
+The corollary: a check that cannot refuse is decoration. There is a cheap test — **manufacture its failure condition once**. That is now a script, `scripts/accept-selftest.py`, which breaks a copy of the fixture in four places — from a missing sheet to a codebook bumped while the sheets stay behind. All four must refuse; if one does not, the script exits non-zero and `verify.sh` goes red.
 
 The exit code carries whether the delivery may proceed, not whether it is good. Zero says a floor was met; it is not a score.
 
@@ -236,7 +236,7 @@ Half the value of acceptance is where the failure is sent; without a return tabl
 
 The table is organised by symptom, not by check name. No project manager says "per-class reported failed"; they say one class has nobody agreeing with anybody.
 
-On the fixture this round goes back to Chapter 12: four uncoded abstentions and six `uncovered` point at the same cluster about pausing a subscription. Fill in the codes and the exit turns 0, while the hole — 7 of 60 items, 11.7% — stays put.
+On the fixture this round goes to Chapter 12 in two pieces. The four uncoded abstentions (q004, q017, q033, q048) sit in four different classes, unrelated to the pause cluster: they are check three's subject, an abstention that left no reason, and a code fixes them. The seven-item hole (q054–q060, 11.7% of 60) is Chapter 12's work: fill in the codes and the exit turns 0 while those seven stay outside the codebook.
 
 ## Version and changelog
 
@@ -244,7 +244,7 @@ The codebook, the packet and the answers move together, or they are not allowed 
 
 The mechanism is plain: every item has an id, answers are indexed by id, the codebook has a `version`, and each sheet copies it. Change the codebook without changing the version and old answers get read against new definitions — every difference the change created lands on the raters. It is a silent misattribution, and it always makes them look worse.
 
-Check 8 is that mechanism turned into code, and it now compares both ways: sheets with each other, and sheets with the codebook. The gap was found while writing this chapter and closed; `scripts/accept-selftest.py` keeps a v9 copy around to prove the check still refuses it.
+Check 8 is that mechanism turned into code, comparing both ways: sheets with each other, and sheets with the codebook; `scripts/accept-selftest.py` keeps a v9 copy to prove it refuses.
 
 The minimum delivery record is three lines: codebook version, packet hash, each answer file with its version. When they disagree, send the round back — explanations live in meeting notes.
 
@@ -262,6 +262,6 @@ Only one experiment proves that: train on the data, evaluate on a held-out set t
 
 1. A delivery is checks that can fail, a sentence per check saying what it proves, and an exit code. Drop any one and acceptance becomes a letter.
 2. The first three checks make the sheets scorable, the middle three make the numbers stand, the last two say who the numbers belong to.
-3. Write the proof sentence to match what the check can reject. Two of the eight did not match at first — four abstentions never moved a coefficient, and a v9 codebook still passed 8/8 — and both were closed: check 8 gained the second comparison and four negative controls, check 3's sentence was rewritten to the thing it can actually refuse.
+3. Write the proof sentence to match what the check can reject. Two of the eight did not match at first — four abstentions never moved a coefficient, and a v9 codebook still passed 8/8 — and both were closed: check 8 gained the second comparison and four negative controls, check 3's sentence was rewritten to what it can refuse and pinned by tests.
 4. Put the compared numbers and the denominator in `detail`, and pass rates in x/y form, or the report is one word — passed — six months later.
 5. Acceptance says the data can be read as a measurement. It says nothing about whether the measurement is useful.

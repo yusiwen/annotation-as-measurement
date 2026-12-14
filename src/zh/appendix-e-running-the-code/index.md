@@ -8,7 +8,7 @@
 
 ## 这一章讲什么
 
-三条命令就能看到全书：`aam.run demo` 出七组读数，`bash scripts/verify.sh` 出全书验收，`bash scripts/serve.sh` 出双语站点。剩下的命令各自对应一章，出的是那一章要用的表或那个要拦的错。
+三条命令就能看到全书：`aam.run demo` 出九段读数，`bash scripts/verify.sh` 出全书验收，`bash scripts/serve.sh` 出双语站点。剩下的命令各自对应一章，出的是那一章要用的表或那个要拦的错。
 
 这一章把它们排成一张表，然后只讲三件表里放不下的事：环境怎么算干净、退出码怎么读、红了以后先看哪一行。读数本身不在这里重复论证——每一段输出后面都指回它所属的章节。
 
@@ -18,21 +18,21 @@ Python 3.11+，零第三方依赖。`pyproject.toml` 里 `dependencies = []` 不
 
 两个坑，都会让你怀疑代码而不是怀疑环境。
 
-一，**`python3 -m aam.*` 前面加 `env -u PYTHONPATH`**。仓库根目录的 `aam/` 就是一个包，`python3 -m aam.run` 靠当前目录把它放进 `sys.path`；如果环境变量 `PYTHONPATH` 里挂着另一份 `aam`（比如你另有一份 `pip install -e` 的副本），导入会落到那一份上，于是报错的行号和你手上的文件对不上，或者更坏——静默跑的是旧代码。这一章列的命令与 `verify.sh` 里跑 Python 的每一行都带这个前缀；`scripts/*.py` 不必带，因为它们自己把仓库根插在 `sys.path` 最前面。忘了它而结果诡异，先跑 `python3 -c 'import aam; print(aam.__file__)'` 看它从哪儿来。
+一，**`python3 -m aam.*` 前面加 `env -u PYTHONPATH`**。仓库根目录的 `aam/` 就是一个包，`python3 -m aam.run` 靠当前目录把它放进 `sys.path`；如果环境变量 `PYTHONPATH` 里挂着另一份 `aam`（比如你另有一份 `pip install -e` 的副本），导入会落到那一份上，于是报错的行号和你手上的文件对不上，或者更坏——静默跑的是旧代码。这一章表里的 `python3 -m aam.*` 命令、以及 `verify.sh` 里跑 Python 的每一行，都带这个前缀；`scripts/*.py` 不必带，因为它们自己把仓库根插在 `sys.path` 最前面。忘了它而结果诡异，先跑 `python3 -c 'import aam; print(aam.__file__)'` 看它从哪儿来。
 
-二，**mdbook 不在 PATH 上也正常**。它由 `flake.nix` 的 devShell 提供，具体版本随 `flake.lock` 固定（本机 0.5.4）；`scripts/md.sh` 先找 PATH，找不到就改走 `nix develop --command mdbook`，所以 `bash scripts/build.sh` 两条路都通。0.4.x 不行：`book.toml` 用了 0.5 才认的键，0.4 会拒绝反序列化。既没有 mdbook 也没有 nix 时，`verify.sh` 会一路跑到 `== build ==` 才失败——构建之前的九段仍然全部有效，因为结构、测试、夹具、验收都不依赖渲染。
+二，**mdbook 不在 PATH 上也正常**。构建走 `scripts/build.sh`，mdbook 由 flake 固定：`flake.nix` 的 devShell 提供它，版本随 `flake.lock` 走。本机 PATH 上没有 mdbook 时，`scripts/md.sh` 改走 `nix develop --command mdbook`，所以 `bash scripts/build.sh` 两条路都通。`book.toml` 用了 mdbook ≥ 0.5 才认的键，0.4.x 会拒绝反序列化；确切版本在 `flake.lock` 里，`md.sh` 进 dev shell 时会把 `mdbook --version` 打出来（本机跑出来是 0.5.4）。既没有 mdbook 也没有 nix 时，`verify.sh` 会一路跑到 `== build ==` 才失败——构建之前的九段仍然全部有效，因为结构、测试、夹具、验收都不依赖渲染。
 
 ## 命令表
 
 | 命令 | 章节 | 你会看到什么 |
 |---|---|---|
 | `bash scripts/verify.sh` | 全书 | 十段检查加七条构建断言，末行 `verify: all checks passed`；有失败时汇总成 `verify: FAILED -> <段名>; ` 并退出 1 |
-| `python3 -m aam.run demo` | 1、13 | 七组关键读数与一条告警（下节全文）：`0.870`、`0.842`、`0.474`、`0.750`、`0.967`、`1.000` |
-| `python3 -m aam.run agree data/fixture/round-1` | 3、11 | 三行：原始一致率与区间、三个系数、三人 α |
-| `python3 -m aam.run triage data/fixture/round-1` | 12 | 五格分解、三人弃权码、七对优先级候选 |
-| `python3 -m aam.run spans data/fixture/spans` | 6 | 两行：`tol=0` 0.750，`tol=1` 0.967 |
-| `python3 -m aam.accept data/fixture/round-1` | 14 | 八行检查，`7/8 checks passed`，**退出码 1** |
-| `python3 -m aam.accept data/fixture/round-1-clean` | 14 | `8/8 checks passed`，**退出码 0** |
+| `env -u PYTHONPATH python3 -m aam.run demo` | 1、13 | 九段读数与一条告警（下节全文）：`0.870`、`0.842`、`0.474`、`0.750`、`0.967`、`1.000` |
+| `env -u PYTHONPATH python3 -m aam.run agree data/fixture/round-1` | 3、11 | 三行：原始一致率与区间、三个系数、三人 α |
+| `env -u PYTHONPATH python3 -m aam.run triage data/fixture/round-1` | 12 | 五格分解、三人弃权码、七对优先级候选 |
+| `env -u PYTHONPATH python3 -m aam.run spans data/fixture/spans` | 6 | 两行：`tol=0` 0.750，`tol=1` 0.967 |
+| `env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1` | 14 | 八行检查，`7/8 checks passed`，**退出码 1** |
+| `env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1-clean` | 14 | `8/8 checks passed`，**退出码 0** |
 | `python3 scripts/accept-selftest.py` | 14 | 四行 `ok`，每行是一处破坏被对应的检查拒绝 |
 | `python3 scripts/class-stats.py` | 14 | 六行逐类 `kappa / pairs / items / judgements` |
 | `python3 scripts/probe-decidability.py` | 7 | 三行探针加一行 `built keys ['id', 'text']` |
@@ -72,6 +72,8 @@ $ env -u PYTHONPATH python3 -m aam.run demo
   raters {'a': 0.943, 'b': 0.906, 'c': 0.857}
   majority 1.000  ties 2  dawid-skene 0.962
   DS-estimated rater accuracy {'r0': 0.936, 'r1': 0.9, 'r2': 0.794}
+  smoothing (the prior is not free): 0.05 -> r0 0.936 r1 0.900 r2 0.794  0.50 -> r0 0.761 r1 0.724 r2 0.647  1.00 -> r0 0.627 r1 0.606 r2 0.544
+  over all 60 items (holes included) {'r0': 0.835, 'r1': 0.902, 'r2': 0.784}  -- the order flips: DS is fitting the seven items nobody could code
   alarms: accuracy is exactly 1.000: the gold set is almost certainly a copy of the judged system's output
 
 == how many to double-code ==
@@ -129,7 +131,7 @@ $ env -u PYTHONPATH python3 -m aam.accept data/fixture/round-1
 
 一，**`accept` 的 0 和 `--check` 的 0 不是同一句话**。前者是「这份数据能交」，后者是「这份数据和生成器一致」。一本书里两个 0 挨着出现，最容易被读成一句「都没问题」。夹具可以既通过验收、又已经漂移——只要漂移发生在 accept 不查的地方。
 
-二，**`accept-selftest.py` 的 0 是四个「拒绝」都成立**。它做的是反向：在干净副本上每次只破一处，然后要求对应的检查必须拒绝。四行 `ok` 里任何一行变成 `FAIL`，说明有检查已经不会响了——一个不会响的检查会让它之后的每一步都汇报成功，所以它在 `verify.sh` 里排第二，只比门禁自检晚。
+二，**`accept-selftest.py` 的 0 是四个「拒绝」都成立**。它做的是反向：在干净副本上每次只破一处，然后要求对应的检查必须拒绝。四行 `ok` 里任何一行变成 `FAIL`，说明有检查已经不会响了——一个不会响的检查会让它之后的每一步都汇报成功，所以它排在测试与夹具之后、demo 之前（`verify.sh` 的顺序是 gate selftest、gate、tests、fixture、accept selftest）。
 
 三，**`verify.sh` 不早停**。`run` 把失败的段名记进 `FAILED` 继续往下跑，最后一次性打印 `verify: FAILED -> gate; build; ` 并退出 1。所以你看到的是一份完整清单，不是第一处；本地调试想看第一处，就单跑那一条命令。这个设计在 CI 里更值钱：一次修完几条，而不是修一条等一轮。
 

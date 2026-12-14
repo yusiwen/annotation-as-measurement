@@ -60,15 +60,19 @@ Split the same items into three arms and the "what did it save" and "what did it
 | B — pre-annotation plus human | Pre-filled value, confirmed or edited item by item | Yes | Acceptance rate, edit rate |
 | C — pure human | Empty page, same items, no suggestion at all | Yes | Baseline accuracy, abstention rate |
 
+The quota is worth doing the arithmetic on first: with six classes and 60 items, a tenth of the batch is 6 and classes × 5 is 30, so the larger is 30 — half the batch. A small batch either loses classes first or is double-coded whole.
+
 Four rules; drop one and the difference stops meaning anything.
 
 Same items in all three arms, with B and C assigned at random per item — not two batches annotated separately, or the gap absorbs a difference in batch difficulty.
 
 Stratify arm C by class rather than taking a tail slice. If the rare classes all land in B, you have measured pre-annotation where it is strongest, and you will conclude it is free (chapter 9 covers why proportional sampling never reaches rare classes).
 
-Arm C gets at least a tenth of the batch and at least five items per class. This is the book's rule, not a standard. Five is the point below which "two right" and "two wrong" in one class cannot be told apart.
+Arm C's quota is the larger of the two: at least a tenth of the batch, and at least five items per class. This is the book's rule, not a standard. Five per class is the point below which "two right" and "two wrong" in one class cannot be told apart.
 
 Codebook version and model version go in the same table as the numbers for all three arms. Without that column, the difference belongs to nobody.
+
+Prerequisite: arms A and B need one of the interface repairs below — a `:kept` field or an "accept suggestion" button. As the page stands, `pred` is audited as a leak and POST writes back only non-empty values, so neither arm runs as this chapter describes; only arm C is measurable, and the difference cannot be computed.
 
 Two numbers, with the denominator written into the sentence.
 
@@ -88,7 +92,7 @@ The book's fixture contains no pre-annotation. That is a property of the fixture
 
 `codebook.json` has six keys: `labels`, `precedence`, `abstain`, `name`, `version`, `label_provenance`. Nowhere does it record which model this version faced, because there is no model on the other side.
 
-The answer sheet `ann_a.json` holds `answers`, `notes`, `rater` and `codebook`. **The provenance of a label is not in it**, so the acceptance rate was lost the moment the data landed on disk. It has to be recorded at click time; it cannot be reconstructed.
+The answer sheet `ann_a.json` holds five keys: `answers`, `notes`, `rater`, `role` and `codebook`. **The provenance of a label is not in it**, so the acceptance rate was lost the moment the data landed on disk. It has to be recorded at click time; it cannot be reconstructed.
 
 `aam/packet.py` lists `pred`, `prediction`, `confidence` and `score` in `BLOCKED_KEYS`, and `_is_keyish` ignores the `keep` argument: a field explicitly declared as a suggestion is still judged a leak by the audit. The book's own page builder cannot ship a pre-annotated page.
 
@@ -148,11 +152,11 @@ bash scripts/test-annotate-server.sh
 ```
 
 ```
-status: {"rater": "A", "answered": 1, "total": 60}
-annotate-server: ok
+status: {"rater": "B", "answered": 0, "total": 60}
+annotate-server: ok (2 raters, every answer stays with its owner)
 ```
 
-The script makes three requests: fetch the page, post `q001=billing`, post `q002=&q002:note=uncovered` — an empty answer with a reason code only. `answered` in the first line of output reads 1, not 2, because the server keeps blank answers and reason codes in separate places: abstaining is the result of a dedicated action, not the result of deleting an answer. That is the second interface requirement, in this repository, in one line of output.
+The script runs two raters: two pages, two posts, two `/status` calls, one 404 probe for an unknown token. The bug it exists to catch is rater B's form posting to rater A's token, which a single-rater page cannot show. The `answered` line reads 0 because what was sent to B was a reason code and no label: the server keeps blank answers and reason codes apart, so abstaining is the result of a dedicated action, not of deleting an answer. A's `q001` sits on A's own `/status`, which the script asserts separately. That is the second interface requirement, in this repository, in two lines of output.
 
 You will not find pre-fill in that command, because the page refuses it: `pred` is audited as a leak, as noted above. The absence is not an oversight. It is the reason the rest of this chapter's numbers are unmeasured.
 

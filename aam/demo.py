@@ -78,6 +78,19 @@ def build() -> dict:
     acc_majority = truth.compare(maj_pred, {i: gold[i] for i in labelled}, labelled)
     acc_ds = truth.compare(ds_pred, {i: gold[i] for i in labelled}, labelled)
 
+    # The prior is not free, and the item set is not neutral. Both are printed
+    # because a reader who only sees the strength=0.05 row will believe the
+    # per-rater numbers are properties of the raters.
+    labels = list(Counter(gold[i] for i in labelled))
+    smoothing = []
+    for strength in (0.05, 0.5, 1.0):
+        fitted = truth.dawid_skene([s["answers"] for s in sheets.values()], labels, labelled, strength=strength)
+        smoothing.append({
+            "strength": strength,
+            "raters": {k: round(v, 3) for k, v in fitted["accuracy"].items()},
+        })
+    over_all = truth.dawid_skene([s["answers"] for s in sheets.values()], labels, ids)
+
     plan = sampling.plan(len(ids), 0.05)
     negatives = sampling.negative_share(
         [{"label": gold[i]} for i in labelled], "label", "billing"
@@ -131,11 +144,15 @@ def build() -> dict:
             "majority_accuracy": acc_majority["accuracy"],
             "dawid_skene_accuracy": acc_ds["accuracy"],
             "dawid_skene_rater_accuracy": ds["accuracy"],
+            "dawid_skene_raters_over_all_60": {k: round(v, 3) for k, v in over_all["accuracy"].items()},
+            "smoothing": smoothing,
             "majority_ties": ties,
             # Both alarms are computed on purpose. On this fixture the majority
-            # vote reproduces the answer key exactly, because the key *is* the
-            # consensus the fixture was generated from — the perfect score is the
-            # defect the chapter warns about, not a result.
+            # vote reproduces the answer key exactly, because the fixture fixes each
+            # item's truth from a template *first* and then draws the three sheets
+            # from it at 0.90/0.85/0.80 — so a perfect score is the fixture's
+            # construction, not the raters' achievement, and it is exactly the shape
+            # the alarm exists to flag.
             "alarms": [
                 a
                 for a in (
@@ -202,6 +219,14 @@ def render(report: dict) -> str:
         f"dawid-skene {report['aggregate']['dawid_skene_accuracy']:.3f}",
         f"  DS-estimated rater accuracy "
         f"{ {k: round(v, 3) for k, v in report['aggregate']['dawid_skene_rater_accuracy'].items()} }",
+        "  smoothing (the prior is not free): "
+        + "  ".join(
+            f"{row['strength']:.2f} -> " + " ".join(f"{k} {v:.3f}" for k, v in row["raters"].items())
+            for row in report["aggregate"]["smoothing"]
+        ),
+        "  over all 60 items (holes included) "
+        f"{report['aggregate']['dawid_skene_raters_over_all_60']}"
+        "  -- the order flips: DS is fitting the seven items nobody could code",
         "  alarms: "
         + ("; ".join(report["aggregate"]["alarms"]) if report["aggregate"]["alarms"] else "none"),
         "",

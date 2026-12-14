@@ -8,7 +8,7 @@
 
 ## What this chapter is about
 
-"Let us label 100 and see" survives almost every planning meeting, because it is cheap, fast, and sounds careful. It is the most expensive sentence in this book. A hundred items with no population behind them represent those hundred items. Drawn in population proportions, they leave the rare class at zero. And the number 100 decides nothing about the width of anything you will later report. You end up with 0.87 and a reviewer's remark that the sample was a bit small — neither of which is usable.
+"Let us label 100 and see" survives almost every planning meeting, because it is cheap, fast, and sounds careful. It is the most expensive sentence in this book. A hundred items with no population behind them represent those hundred items. Drawn in population proportions, they leave the rare class at zero. And the number 100 decides nothing about the width of anything you later report.
 
 Start with what the previous draft of this chapter left behind. Its only Lab line was:
 
@@ -36,11 +36,11 @@ The cost is arithmetic. One user sends three complaints about the same order in 
 
 The running fixture is 60 messages, 6 classes, 3 raters, numbered q001 to q060, one item per message. That is the fixture's convenience, not the shape of real data. In a real queue, the second message in a thread usually extends the first, and its label is determined by the first.
 
-So the sampling unit has to match the granularity of the number you will report. Reporting false positives per thousand messages means the unit is the message. Reporting resolution rate per hundred conversations means the unit is the conversation, the sample size is counted in conversations, and the report must say how many messages a conversation holds and how the conversation's label was chosen.
+So the sampling unit has to match the granularity of the number you will report. Reporting false positives per thousand messages means the unit is the message. Reporting resolution rate per hundred conversations means the unit is the conversation, the sample size is counted in conversations, and the report must say how many messages a conversation holds and how its label was chosen.
 
 ## Proportional allocation: the rare class draws zero
 
-Stratified sampling splits the draw by class, source, language, difficulty. Once you have strata there is a default move called proportional allocation: if a class is 16.7% of the population, give it 16.7% of the sample. The move is correct for the big classes and it is zero for the rare one.
+Stratified sampling splits the draw by class, source, language, difficulty. Once you have strata there is a default move called proportional allocation: if a class is 16.7% of the population, give it 16.7% of the sample. The move is correct for the big classes, zero for the rare one.
 
 The fixture's distribution: billing, refund, delivery, account and product at 10 items each, "other" at 3, and 7 items outside the codebook entirely (the seven "can I pause my subscription" messages from Chapter 1). Draw 6 items for double-coding — one in ten — and proportional allocation expects:
 
@@ -54,7 +54,7 @@ The fixture's distribution: billing, refund, delivery, account and product at 10
 | other | 3 | 5.0% | 0.3 |
 | coverage hole | 7 | 11.7% | 0.7 |
 
-The seven numbers sum to 6.0. Read it as: each large class gets one item on average, "other" gets 0.3, coverage holes get 0.7. An expectation of 0.3 does not mean a thirty-percent chance of one item. It means seven draws out of ten contain none.
+The seven numbers sum to 6.0. Read it as: each large class gets one item on average, "other" gets 0.3, coverage holes get 0.7. An expectation of 0.3 is not a thirty-percent chance of one item: it means seven draws out of ten contain none.
 
 This is not hypothetical. The 0.870 in Chapter 11 was computed over 54 pairs, and the 6 blanks excluded from it all fall inside the 7 coverage holes. Had the same corpus been sampled proportionally at 6 items to estimate the abstention rate, the expectation would be 0.7 items — so every class's abstention rate would sit at 0 or at 1 forever. Neither is an estimate; one is "we drew none" and the other is "we drew only those".
 
@@ -82,7 +82,7 @@ Write the criterion as a number: more than half the negatives share at least one
 
 The fixture lets you check this directly. Forty of the 60 items contain `ORD-####`: all ten billing, ten refund, ten delivery, ten product items. The ten account items, the three "other" items and the seven coverage holes do not. So "contains an order id" is a rule that splits 40 from 20 — and it cannot separate billing from refund. For a billing detector the negatives are the 43 labelled items that are not billing, and 30 of them (69.8%) carry an order id, sharing the surface feature with the positives. The fixture's negatives are therefore hard: a rule that only looks for an order id gains nothing on them.
 
-Now make the negatives soft and watch it break. Take the negatives entirely from the account class: none of them has an order id, the model learns "order id means billing", precision on the packet is 1.000, and after launch every refund item is a false positive. That is what "the false-positive rate goes to zero" means precisely: zero is a property of the packet, not of the system.
+Now make the negatives soft. Take the negatives entirely from the account class: none of them has an order id, the model learns "order id means billing", precision on the packet is 1.000, and after launch every refund item is a false positive. That is what "the false-positive rate goes to zero" means precisely: zero is a property of the packet, not of the system.
 
 Operationally, hard negatives are not "draw another batch of negatives at random". Group the negative pool by surface feature first, then draw per group with a quota each, and record the grouping key in the draw record. Set the key before the draw, or nobody can later verify that those 30 items really share anything.
 
@@ -100,7 +100,7 @@ Only now does "how many" become a question with an answer. For a half-width h ar
 
 n = z² · p(1 − p) / h²
 
-With z = 1.96 and p = 0.8: h = 0.10 gives 61.5, which rounds up to 62; h = 0.05 gives 246. The repository does not use the approximation. `metrics.size_for_halfwidth` starts at n = 4 and calls the Wilson interval until the half-width fits, which returns 60 and 245 — one or two below the normal approximation, because Wilson pulls the centre toward 0.5 at small n and buys a slightly narrower interval for the same count.
+With z = 1.96 and p = 0.8: h = 0.10 gives 61.5, which rounds up to 62; h = 0.05 gives 246. The repository does not use the approximation. `metrics.size_for_halfwidth` starts at n = 4 and calls the Wilson interval until the half-width fits, returning 60 and 245 against the approximation's 62 and 246. The reason is width: Wilson's half-width carries a (1 + z²/n) factor, so at n = 60 it reads 0.0998 against Wald's 0.1012 — inside 0.10 versus outside, hence 60 versus 62; at ±0.05, 0.0499 against 0.0501, hence 245 versus 246. Pulling the centre toward 0.5 only skews the interval ([0.682, 0.882] at n = 60), never narrows it.
 
 | Half-width h | Normal approx. n | Repository n | Wilson interval at that n |
 |---|---|---|---|
@@ -116,7 +116,7 @@ First, choose the width before the count. Choose the count first and you can onl
 
 Second, a per-class result carries a per-class n. At p = 0.8 with 10 items in a class, the Wilson interval is [0.490, 0.943], half-width 0.227 — two and a half times the pooled 0.090. A pooled interval over 60 items does not cover six class intervals; they are separate ledgers.
 
-Third, when the corpus is smaller than the sample, the honest conclusion is that this is a census, not a sample. Labelling all 60 leaves no sampling error for those 60 — and the interval still exists, because it describes what a fresh batch from the same process would do, not whether this batch was big enough. That is what "draw another 60" means in Chapter 11.
+Third, when the corpus is smaller than the sample, the honest conclusion is that this is a census, not a sample. Labelling all 60 leaves no sampling error for those 60 — and the interval still exists, because it describes what a fresh batch from the same process would do, not whether this batch was big enough.
 
 ## Seed and id list
 
@@ -126,7 +126,7 @@ Two things make a draw replayable: the seed, and the rule that defines the strat
 
 Archive five things, and one missing item makes the draw unauditable: the seed, the quota table, the drawn id list, the codebook version, and the excluded id list. The first four prove what was drawn; the fifth proves what was not. Without it nobody can tell whether the sample was quietly swapped when a quota did not fit.
 
-Format is unimportant — one json file and one command is enough: `{"seed": 20260311, "quotas": {...}, "ids": [...], "codebook": "v2", "excluded": [...]}`. What matters is that it answers the audit question: with the same seed, do you get the same ids? That question takes thirty seconds to settle and it is the cheapest check in this chapter.
+Format is unimportant — one json file and one command is enough: `{"seed": 20260311, "quotas": {...}, "ids": [...], "codebook": "v2", "excluded": [...]}`. What matters is that it answers the audit question: with the same seed, do you get the same ids? That takes thirty seconds and is the cheapest check in this chapter.
 
 ## Burned ids are never re-issued
 
@@ -167,7 +167,7 @@ except ValueError as exc:
 PY
 ```
 
-The last section of the first command is this chapter's headline: `245 items for a +/-0.05 interval (408.33% of this corpus)`. Everything above it feeds Chapter 11, and the `plan` field of `runs/demo/report.json` is the structured form of that section — `items` 245, `share_of_corpus` 4.083, `half_width` 0.0499.
+The section of the first command that opens with `== how many to double-code ==` is this chapter's headline: `245 items for a +/-0.05 interval (408.33% of this corpus)`. An `== acceptance ==` section follows it and belongs to Chapter 14; everything above feeds Chapter 11, and the `plan` field of `runs/demo/report.json` is the structured form of that section — `items` 245, `share_of_corpus` 4.083, `half_width` 0.0499.
 
 The second command prints four lines:
 

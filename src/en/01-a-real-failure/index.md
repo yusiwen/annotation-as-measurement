@@ -8,7 +8,9 @@
 
 ## What this chapter is about
 
-Start with a report. Four lines, every one of them true:
+Start with a report. Four lines:
+
+This report is one I assembled from the usual shapes; the four numbers correspond to nothing this repository produces. The only lines you can recompute here are the ones `demo` prints further down.
 
 | What the report says | The number |
 |---|---|
@@ -25,6 +27,8 @@ The two share a property: both make a report look better. A coefficient with the
 
 That is why the book opens with a failure. If the answer were "label harder", a timesheet would do. What is actually missing is a different set of tools: how to turn an annotation job into a measurement, and how to show the measurement holds. The rest of this chapter takes apart the five shapes that look like it holds.
 
+Four lines, five breaks — the agreement line breaks twice: concentrated classes push kappa down, and blanks leave the denominator.
+
 ## Self-certification #1: precision of exactly 1.000
 
 The cheapest one goes like this. Run your tool over the data. Save the tool's output as the ground truth. Score the tool against that ground truth. Precision 1.000, recall 1.000, F1 1.000.
@@ -33,9 +37,9 @@ That is not a measurement, it is a tautology. It answers "is the tool consistent
 
 Nobody does this on purpose. It arrives in three mild forms: pre-labelling with the model and then counting only how much a human changed; scoring this version against last version's output and calling the difference an improvement; and using annotator A's answers as gold when scoring annotator B. The third is the most common and the most respectable — A is the expert, and an expert is supposed to be the answer key.
 
-The probe is almost embarrassingly cheap: ask who produced the 1.000. If the answer is "we did", "the previous release", or "the person who agreed with it", it is not a criterion, it is an echo. A real criterion comes from outside the process: a field a registry declares, an external standard's ruling, or an independent measurement that took no part in this round.
+The probe is almost embarrassingly cheap: ask who produced the 1.000. If the answer is "we did", "the previous release", or "the person who agreed with it", it is not a benchmark, it is an echo. A real benchmark comes from outside the process: a field a registry declares, an external standard's ruling, or an independent measurement that took no part in this round.
 
-The running case has one of these baked in. Chapter 13 shows three annotators' majority vote scoring exactly 1.000 against the fixture's "truth" — because the fixture's truth was generated from consensus. The 1.000 is the defect, not the result, and the code raises an alarm on it.
+The running case has one of these baked in. Chapter 13 shows three annotators' majority vote scoring exactly 1.000 against the fixture's "truth" — because the fixture fixes each item's truth first and only then draws answers at a preset accuracy, so majority vote recovers all 51 of them (two more are ties). The 1.000 is the fixture's construction, not the annotators' score, and the code raises an alarm on it.
 
 ## Self-certification #2: 100% of the injected faults
 
@@ -125,9 +129,13 @@ Everything else — coverage, field agreement, a zero violation rate, a precisio
 python3 -m aam.run demo
 ```
 
-You get a report with seven groups of numbers: raw agreement 0.870, kappa 0.842, AC1 0.845, alpha(A,B) 0.845 against alpha over three raters 0.695, the paradox table's 0.900 / 0.474 / 0.893, the span figures 0.750 strict and 0.967 tolerant, and majority vote at 1.000 with its alarm. All of it comes from the synthetic fixture in `data/fixture/`, which carries four deliberate defects described in Appendix D.
+You get a report with seven groups of numbers: raw agreement 0.870, kappa 0.842, AC1 0.845, alpha(A,B) 0.844, alpha over three raters 0.695 — 0.844 and 0.845 are two different coefficients (pairwise alpha and Gwet's AC1), not one number rounded two ways — plus the paradox table's 0.900 / 0.474 / 0.893, the span figures 0.750 strict and 0.967 tolerant, and majority vote at 1.000 with its alarm. All of it comes from the synthetic fixture in `data/fixture/`, which carries four deliberate defects described in Appendix D.
 
 Then do one thing with that report: label each number by its source — external anchor, blind agreement, held-out gain, or none of the above. A number with no source is one of the five shapes in this chapter.
+
+## What this chapter does not prove
+
+This chapter teaches one thing: how to recognise self-certification. Sampling is Chapter 9, blindness is Chapter 10, coefficients and intervals are Chapter 11. A number that survives all five probes is not thereby certified — it is only shown not to be self-certification, and whether the labels are right only an external anchor can answer (Chapter 13). Every fixture reading quoted here is a synthetic demo value.
 
 ## Summary
 

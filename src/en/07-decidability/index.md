@@ -40,6 +40,9 @@ The fix is not more diligence. It is one line per class: to decide an item of th
 | company-name-collision | name + country + address | yes (address separates homonyms) |
 | cross-border | text + acquirer country + merchant country | yes (differing countries) |
 | late-delivery complaint | text + order date + today's date | yes (the difference) |
+| refund progress vs payment error | text + cancellation time + charge time | yes (the gap between the two timestamps) |
+
+The last row is not hypothetical: q017 in chapter 5 is its first instance — the text is all there, the two timestamps are not.
 
 Three rules; break one and the table is decoration.
 
@@ -70,9 +73,9 @@ Lines one and two: same data, same function, 0 becomes 60. The fixture's items c
 
 Line three: hand the list to `build` and it refuses **before** anything ships. Line four: what refuses is the list, not the field — the packet still carries only `id` and `text`.
 
-`decidability` is therefore a mirror for the list, not a judge of it: it does not decide whether text plus country is enough, it reports whether the batch carries a country. A wrong list still returns 0, confidently. Its value is **stopping** — turning a sentence somebody said out loud into an assertion that fails during the build.
+`decidability` is therefore a mirror for the list, not a judge of it: it does not decide whether text plus country is enough, it reports whether the batch carries a country. A wrong list still returns 0, confidently. Its value is **stopping** — turning a spoken sentence into an assertion that fails during the build.
 
-Two tests are the two shapes of that gate: `test_build_refuses_a_packet_whose_evidence_is_missing` wants `build` to raise; `test_decidability_names_the_missing_evidence` wants a named problem on the row whose country is `""` (the `.strip()` makes a single space count as missing too).
+Two tests are the two shapes of that gate: `test_build_refuses_a_packet_whose_evidence_is_missing` wants `build` to raise; `test_decidability_names_the_missing_evidence` wants a named problem on the row whose country is `""` (`.strip()` makes a single space count as missing).
 
 Run it:
 
@@ -88,7 +91,7 @@ Ran 8 tests in 0.000s
 OK
 ```
 
-Eight tests, two shapes kept apart: no text cannot be read, so `build` stops; a missing evidence field is not always fatal, so `decidability` only returns a list. `build(evidence=...)` joins them.
+Eight tests, two shapes kept apart: no text cannot be read, so `build` stops; `decidability` on its own only returns a list. Once that list reaches `build(evidence=...)`, a missing field stops the build like a missing `text`.
 
 ## Fail at build time, not when someone abstains
 
@@ -102,7 +105,7 @@ Two, the cost lands on the annotator. An abstention returns the item to the queu
 
 Three, abstention carries no location. A null says "not answered"; it does not say which field was missing. To turn it into a fixable defect you reread the item, reread the codebook, and guess.
 
-The fixture shows the shape. Take the seven items no class can hold (q054 to q060, from Chapter 1). Three annotators, 21 cells. B abstains on six of them with the `uncovered` reason; the other 15 cells receive a class. A and C agree on none of the seven — seven items, seven different answers. So 21 cells leave six traces, and the 15 filled cells look exactly like the labels on the other 53. They enter the same agreement computation and get read later as "boundary disagreement" or "annotator noise".
+The fixture shows the shape. Take the seven items no class can hold (q054 to q060, from Chapter 1). Three annotators, 21 cells. B abstains on six of them with the `uncovered` reason; the other 15 cells receive a class. A and C agree on none of the seven. The 15 filled cells look exactly like the labels on the other 53. They enter the same agreement computation and get read later as "boundary disagreement" or "annotator noise".
 
 Keep three diseases apart, because the treatments differ:
 
@@ -114,7 +117,7 @@ Keep three diseases apart, because the treatments differ:
 
 All three look like "the annotator did not give me what I wanted". One needs a class, one a field, one a prompt; misdiagnose and you spend a round changing the wrong thing.
 
-Our rule: after the build and before the send, run `decidability` and read 20 random items by hand. If two or more of the 20 cannot be settled, the batch does not ship. This is our rule, not a standard. It is cheap, and it lands at the cheapest possible moment: before the build a fix is one line of JSON; afterwards it is a rerun, a relabel, and a paragraph explaining why the denominator moved.
+Our rule: after the build and before the send, run `decidability` and read 20 random items by hand. If two or more of the 20 cannot be settled, the batch does not ship. It is cheap, and it lands at the cheapest possible moment: before the build a fix is one line of JSON; afterwards it is a rerun, a relabel, and a paragraph explaining why the denominator moved.
 
 ## The two sides need not be symmetric: keep the gap as an arm
 
@@ -132,7 +135,7 @@ Make the gap a variable instead of erasing it. Same question, same codebook, sam
 | 2 | name + country | how much one field adds |
 | 3 | name + country + address | how much the next field adds |
 
-Each arm reports agreement (with Chapter 11's parenthetical), accuracy against an external anchor (Chapter 13), and the difference between arms. The difference is the finding, and it is harder than "this field helps": on this batch, adding the country of registration moved the share of correct answers from one number to another. This book has not run those arms; the numbers are unmeasured, because the repository has no entity-resolution fixture, and inventing one would only produce demonstration values.
+Each arm reports agreement (with Chapter 11's parenthetical), accuracy against an external anchor (Chapter 13), and the difference between arms. The difference is the finding, and it is harder than "this field helps". This book has not run those arms; the numbers are unmeasured, because the repository has no entity-resolution fixture, and inventing one would only produce demonstration values.
 
 Two traps. The difference can be negative — noisy fields, inconsistent formats, misread country codes, a field that pushes judgment toward "guess by country" — and a negative difference is often the most valuable one.
 
@@ -186,7 +189,7 @@ A stranger is required because whoever wrote the item already knows the answer: 
 env -u PYTHONPATH python3 -m unittest tests.test_packet -v
 ```
 
-Six ok and a final OK is the expected result. One of those tests watches this chapter: `test_decidability_names_the_missing_evidence`.
+Eight ok and a final OK is the expected result. One of those tests watches this chapter: `test_decidability_names_the_missing_evidence`.
 
 Then confirm that it can fail, because a check that is always green proves nothing. Change the second row's `country` from `""` to `"PT"` and the assertion `len(problems) == 1` receives 0, so the test goes red; change it back and it is green. `packet.canary` makes the same idea permanent: it injects a `label` key and requires `audit` to report it, and Chapter 14 turns this kind of self-check into an exit code.
 
@@ -198,6 +201,6 @@ Then confirm that it can fail, because a check that is always green proves nothi
 
 1. When two legitimate classes both fit and the page supplies no distinguishing field, the label comes from the annotator's prior: it tracks the base rate, not ability, and on the report it is indistinguishable from skill.
 2. Write the evidence list per class and freeze it into the codebook; `decidability` is only a mirror for that list. Same data, list changed from `("text",)` to `("text", "country")`, count moves from 0 to 60.
-3. Missing fields must be stopped at build time: `build` raises on a missing `text`, `decidability` returns a named list. Abstention is not a reliable signal — seven items no class can hold produced only six abstentions and 15 filled cells.
+3. Missing fields must be stopped at build time: `build` raises on a missing `text`, and once `evidence=` is passed, on a missing evidence field too; `decidability` alone returns a named list. Abstention is not a reliable signal — seven items no class can hold produced only six abstentions and 15 filled cells.
 4. Keep an evidence gap as an experiment arm (name only / +country / +address) and report the difference; deleting the fields one side holds so that both "look fair" is dismantling one instrument to match the other.
 5. Not reading the script or not knowing the field is a resolution problem: with fewer than two readers of the original in a stratum, that stratum does not run this round; if you use a translation, make it its own arm.
