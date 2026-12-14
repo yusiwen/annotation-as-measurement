@@ -31,7 +31,7 @@ runs/                   一次 demo 运行的记录
 
 ```bash
 bash scripts/verify.sh          # 门禁 + 测试 + 夹具 + demo + 验收双向对照 + 双语构建
-python3 -m aam.run demo         # 七个关键数字
+python3 -m aam.run demo         # 九段读数，书里所有数字的源头
 bash scripts/serve.sh           # 预览 http://localhost:8080/zh/ 与 /en/
 ```
 
@@ -54,7 +54,7 @@ bash scripts/serve.sh           # 预览 http://localhost:8080/zh/ 与 /en/
 
 ## 状态
 
-22 页 × 2 个语种全部 `draft`：46 个正文单元（16 章 + 前言 + 5 附录）都有完整论证、可跑命令与「这一章不能证明什么」一节。`bash scripts/verify.sh` 绿，47 个测试通过。尚未做的是逐页 `review` 签字与最终 `done`。
+22 页 × 2 个语种全部 `draft`：22 个页面（16 章 + 前言 + 5 附录）都有完整论证、可跑命令与「这一章不能证明什么」一节。`bash scripts/verify.sh` 绿，47 个测试通过。尚未做的是逐页 `review` 签字与最终 `done`。
 
 ## 这本书没有测的东西（v1）
 

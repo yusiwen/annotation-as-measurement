@@ -1,25 +1,26 @@
-Constraints Before Generation / 约束先于生成
-==========================================
+Annotation as Measurement / 标注即测量
+======================================
 
 This repository holds two things under two licences. They are separated by path,
 not by convention, because a reader who wants to reuse the code should not have to
 work out whether the prose came with it.
 
   1. The code — Apache License 2.0 (see LICENSE)
-     cbg/, scripts/, bad_samples/ generators, everything Python and shell.
+     aam/, scripts/, tests/, everything Python and shell.
 
   2. The book — Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (full legal code below)
      https://creativecommons.org/licenses/by-nc-sa/4.0/
-     src/, figures/, theme/, book.toml, and the prose in README.md, AUTHORING.md
-     and REVIEW.md.
+     src/, data/terms.tsv, book.toml, and the prose in README.md, AUTHORING.md,
+     REVIEW.md and docs/.
 
-  3. The data — neither of the above, and not mine to license.
-     data/case/ is derived from two public sources: GLEIF LEI records (CC0 1.0,
-     https://www.gleif.org/en/meta/lei-data-terms-of-use) and the U.S. Treasury
-     OFAC SDN list (a work of the U.S. government, not subject to domestic
-     copyright, 17 U.S.C. §105). Appendix D states what was taken, from which
-     release, and what was dropped.
+  3. The data — neither of the above, because none of it came from a third party.
+     data/fixture/ is synthetic: scripts/build-fixture.py writes 60 support
+     messages across 6 classes, draws three rater sheets from them at 0.90 / 0.85 /
+     0.80 preset accuracy under seed 20261214, and ships the answer key alongside.
+     No real customer, user or vendor information is in it, and no licence of
+     anyone else's applies to it. Appendix D states how it was generated and what
+     it therefore cannot demonstrate.
 
 What the book licence means in practice: you may read it, quote it, translate it,
 teach from it, and build on it, provided you (a) name the author and this
@@ -30,12 +31,13 @@ that asymmetry is deliberate.
 
 Attribution notice for the book text:
 
-  「约束先于生成：大模型应用中的本体、校验与退出条件」
-  by Siwen Yu (yusiwen), https://github.com/yusiwen/cbg-book
+  「标注即测量：AI 数据标注的测量与验收」
+  by Siwen Yu (yusiwen), https://github.com/yusiwen/annotation-as-measurement
   Licensed CC BY-NC-SA 4.0. Changes, if any, are noted where they appear.
 
-中文说明：代码走 Apache-2.0，正文走 CC BY-NC-SA 4.0，数据不在这两个许可之内（
-分别来自 GLEIF 的 CC0 与美国政府作品）。这个不对称是有意的：正文可以读、可以引、
+中文说明：代码走 Apache-2.0，正文走 CC BY-NC-SA 4.0，数据不在这两个许可之内，
+因为它不是第三方数据——data/fixture/ 由 scripts/build-fixture.py 合成生成，
+不含任何真实用户、客户或供应商信息。这个不对称是有意的：正文可以读、可以引、
 可以翻译、可以拿去讲课，但不能拿去卖；而里面的代码可以直接用在商业系统里，这正是
 Apache-2.0 允许的。
 
