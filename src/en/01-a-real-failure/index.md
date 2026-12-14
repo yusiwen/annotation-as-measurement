@@ -83,7 +83,7 @@ Third, agreement and correctness are different measurements. On those five items
 
 Sixty items, two annotators, each answered part of the set. The scorer walks the 60 and skips any item where either side is blank — and in a naive implementation those skipped items never enter the denominator. Worse, an implementation that treats two blanks as agreement (`None == None` is true) reports 1.000 when both raters skip the same half.
 
-The probe is as cheap as the last one: exclude blanks, and print how many you excluded. In the running case only 54 of 60 items have both answers. Excluding the other six gives raw agreement 0.870; counting blanks as disagreement gives 0.783; counting them as agreement gives 1.000.
+The probe is as cheap as the last one: exclude blanks, and print how many you excluded. In the running case only 54 of 60 items have both answers. Excluding the other six gives raw agreement 0.870; counting blanks as disagreement gives 0.783; counting them as agreement gives 0.883 — and if both raters skipped the same items while agreeing on the rest, that convention climbs all the way to 1.000.
 
 Three conventions, three numbers, and the report usually contains one. So the rule in this book: every coefficient carries a parenthesis with n and the number of excluded rows — "kappa 0.842 (n=54, 6 blanks excluded)". If you cannot write the parenthesis, you do not know where the number came from.
 

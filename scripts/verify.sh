@@ -23,6 +23,9 @@ run "gate selftest"   env -u PYTHONPATH python3 scripts/gate.py --selftest
 run "gate"            env -u PYTHONPATH python3 scripts/gate.py --quiet
 run "tests"           env -u PYTHONPATH python3 -m unittest discover -s tests -t . --quiet
 run "fixture"         env -u PYTHONPATH python3 scripts/build-fixture.py --check
+# The acceptance gate is only worth having if each check can refuse. This proves
+# it per check, on copies of the clean fixture, before anything is reported.
+run "accept selftest" env -u PYTHONPATH python3 scripts/accept-selftest.py
 # The committed runs/ artefacts are a record of one run, not a build output;
 # verify writes to tmp/ so a passing check does not dirty the tree.
 run "demo"            env -u PYTHONPATH python3 -m aam.demo --quiet --out tmp/verify-demo

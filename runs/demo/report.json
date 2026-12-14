@@ -34,7 +34,7 @@
       },
       {
         "check": "every class has support",
-        "detail": "min 3 judgement(s) per class",
+        "detail": "min 3 item(s) per class",
         "ok": true,
         "proves": "each class's number is a measurement, not a single judgement"
       },
@@ -46,9 +46,9 @@
       },
       {
         "check": "codebook version pinned",
-        "detail": "versions seen: ['v1']",
+        "detail": "sheets ['v1'], codebook.json v1",
         "ok": true,
-        "proves": "the sheet and the definitions belong to each other"
+        "proves": "the answers were collected against the definitions delivered with them"
       }
     ],
     "round_1_clean": [
@@ -84,7 +84,7 @@
       },
       {
         "check": "every class has support",
-        "detail": "min 3 judgement(s) per class",
+        "detail": "min 3 item(s) per class",
         "ok": true,
         "proves": "each class's number is a measurement, not a single judgement"
       },
@@ -96,9 +96,9 @@
       },
       {
         "check": "codebook version pinned",
-        "detail": "versions seen: ['v1']",
+        "detail": "sheets ['v1'], codebook.json v1",
         "ok": true,
-        "proves": "the sheet and the definitions belong to each other"
+        "proves": "the answers were collected against the definitions delivered with them"
       }
     ],
     "round_1_failures": [

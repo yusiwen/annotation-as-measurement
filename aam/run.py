@@ -37,10 +37,15 @@ def cmd_agree(root: Path) -> int:
     raw, used, dropped = metrics.raw_agreement(left, right, ids)
     kappa, n = metrics.cohen_kappa(left, right, ids)
     ac1, _ = metrics.gwet_ac1(left, right, ids)
-    alpha = metrics.krippendorff_alpha([[s["answers"].get(i) for s in sheets.values()] for i in ids])
+    alpha_pair = metrics.krippendorff_alpha([[left.get(i), right.get(i)] for i in ids])
+    alpha_all = metrics.krippendorff_alpha([[s["answers"].get(i) for s in sheets.values()] for i in ids])
     lo, hi = metrics.wilson_ci(round(raw * used), used)
     print(f"pair {names[0]} vs {names[1]}: raw {raw:.3f} [{lo:.3f}, {hi:.3f}] over {used} pairs ({dropped} dropped)")
-    print(f"cohen kappa {kappa:.3f}  gwet AC1 {ac1:.3f}  krippendorff alpha {alpha:.3f}")
+    print(f"cohen kappa {kappa:.3f}  gwet AC1 {ac1:.3f}  alpha(pair) {alpha_pair:.3f}  over {used} pairs")
+    # The pooled line names its own population: one number per line, one
+    # denominator per number. Mixing the pair's kappa with a three-rater alpha on
+    # one line is how a reader copies 0.695 into a report about A and B.
+    print(f"alpha({len(names)} raters) {alpha_all:.3f}  over all {len(ids)} items")
     return 0
 
 

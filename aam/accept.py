@@ -96,14 +96,19 @@ def run(root: str | Path, kappa_floor: float = KAPPA_FLOOR) -> list[dict]:
                 "no single class is being carried by the pooled number",
             )
 
-            support = Counter()
+            support: dict[str, set[str]] = {}
             for sheet in sheets:
-                support.update(v for v in sheet["answers"].values() if v is not None)
-            thin = {lab: support.get(lab, 0) for lab in labels if support.get(lab, 0) < MIN_PER_CLASS}
+                # Distinct items, not judgement instances: three raters on one item
+                # is one item of support, and counting it three times would pass a
+                # class that appears exactly once in the corpus.
+                for item_id, value in sheet["answers"].items():
+                    if value is not None:
+                        support.setdefault(value, set()).add(item_id)
+            thin = {lab: len(support.get(lab, ())) for lab in labels if len(support.get(lab, ())) < MIN_PER_CLASS}
             add(
                 "every class has support",
                 not thin,
-                f"thin: {thin}" if thin else f"min {MIN_PER_CLASS} judgement(s) per class",
+                f"thin: {thin} (distinct items per class)" if thin else f"min {MIN_PER_CLASS} item(s) per class",
                 "each class's number is a measurement, not a single judgement",
             )
 
@@ -115,12 +120,22 @@ def run(root: str | Path, kappa_floor: float = KAPPA_FLOOR) -> list[dict]:
         "the reader knows what the numbers measure (alias resolution is not alignment)",
     )
 
+    # The check has two halves and both are required: the sheets must agree with
+    # each other, and they must agree with the codebook actually shipped beside
+    # them. Comparing sheets only lets a round pass after the codebook has moved
+    # on, which is the one failure this check exists to catch.
     versions = {s.get("codebook", "unknown") for s in sheets}
+    declared = codebook.get("version")
+    ok = len(versions) == 1 and "unknown" not in versions
+    detail = f"sheets {sorted(versions)}"
+    if declared:
+        ok = ok and versions == {declared}
+        detail += f", codebook.json {declared}"
     add(
         "codebook version pinned",
-        len(versions) == 1 and "unknown" not in versions,
-        f"versions seen: {sorted(versions)}",
-        "the sheet and the definitions belong to each other",
+        ok,
+        detail + ("" if ok else " — sheets and codebook disagree"),
+        "the answers were collected against the definitions delivered with them",
     )
     return rows
 
