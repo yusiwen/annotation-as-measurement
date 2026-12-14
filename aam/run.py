@@ -80,7 +80,13 @@ def cmd_spans(root: Path) -> int:
     ids = sorted(items)
     for tol in (0, 1):
         report = spans.round_agreement(sheets[names[0]], sheets[names[1]], ids, tol=tol)
-        print(f"tol={tol}: exact {report['exact_share']:.3f}  {json.dumps(report['counts'], sort_keys=True)}")
+        # Both shares, always. Printing only the exact share makes the two
+        # policies look identical (0.750 twice) and hides the number the tolerant
+        # policy exists to produce.
+        print(
+            f"tol={tol}: exact {report['exact_share']:.3f}  agrees {report['agree_share']:.3f}  "
+            f"{json.dumps(report['counts'], sort_keys=True)}"
+        )
     return 0
 
 
