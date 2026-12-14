@@ -1,0 +1,28 @@
+zh	en	note
+信度	reliability	同一定义能否被重复执行
+效度	validity	标签是否测到了它声称测的东西
+构念	construct	想测的东西本身，标签只是它的指标
+指标	indicator	可观测、可记录的替代物
+码本	codebook	类目、判据、边界与弃权码的总和
+标注单位	unit	一条标签管多大范围：整条、句、框、span、实体对
+粒度	granularity	单位与类目划分的粗细
+判据	criterion	判定一条实例属于某类的可执行条件
+优先级	precedence	两类都符合时谁赢
+弃权	abstention	明确不判，并给出理由码
+覆盖漏洞	coverage hole	码本里没有任何类能容纳的条目
+空白	blank	未作答；与弃权不同，弃权是决定，空白是洞
+金标	gold	用作评分基准的标签集合
+外部锚	external anchor	来自标注过程之外的真值来源
+聚合	aggregation	把多份标签合成一个决定
+真值	truth	被当作正确的那个值；聚合不等于真值
+一致性	inter-coder agreement	两位或多位标注者是否给出同一答案
+难负例	hard negative	与正例共享表面特征的负例
+分层	stratified	按类目、来源、语言或难度分批抽样
+盲标	blind round	互相看不到对方答案的一轮标注
+预标注	pre-annotation	模型先给建议或预填
+锚定	anchoring	已有答案对后续判断的牵引
+容差	tolerance	允许的边界偏移，必须写成数字
+区间	interval	估计值的不确定范围
+验收	acceptance	一组能失败的检查及其证明力
+数据集卡	dataset card	一份数据的测什么、不测什么与出处
+证明出处	provenance	真值由谁给出、样本多大、测的是哪个量

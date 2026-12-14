@@ -1,0 +1,19 @@
+{
+  "abstain": "use null plus a note code (uncovered / missed / ambiguous)",
+  "label_provenance": "self-authored synthetic fixture; demonstrates mechanics, measures nothing about a real system",
+  "labels": [
+    "billing",
+    "refund",
+    "delivery",
+    "account",
+    "product",
+    "other"
+  ],
+  "name": "support-ticket-triage",
+  "precedence": [
+    "billing before refund when the message asks about a charge that was not refunded",
+    "delivery before product when the complaint is about arrival, not the item",
+    "account before billing when the message asks about access, not money"
+  ],
+  "version": "v1"
+}

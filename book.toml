@@ -1,0 +1,21 @@
+[book]
+title = "标注即测量"
+authors = ["Siwen Yu"]
+description = "AI 数据标注的测量与验收"
+language = "zh-CN"
+src = "src/zh"
+text-direction = "ltr"
+
+[build]
+build-dir = "book/zh"
+create-missing = false
+extra-watch-dirs = ["figures", "theme"]
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+# Chinese prose is full of ASCII quotes, dashes and ellipses on purpose;
+# smart punctuation would silently rewrite them in code comments.
+smart-punctuation = false
+additional-css = ["theme/lang.css"]
+additional-js = ["theme/lang.js"]

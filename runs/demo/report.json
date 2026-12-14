@@ -1,0 +1,479 @@
+{
+  "acceptance": {
+    "clean_failures": [],
+    "round_1": [
+      {
+        "check": "two raters",
+        "detail": "3 sheet(s): ['A', 'B', 'C']",
+        "ok": true,
+        "proves": "agreement can be computed at all"
+      },
+      {
+        "check": "sheets match packet",
+        "detail": "every id answered, no stale ids",
+        "ok": true,
+        "proves": "the sheets are about the same items"
+      },
+      {
+        "check": "no unexplained blanks",
+        "detail": "10 abstention(s), 4 without a reason, e.g. ['q004', 'q017', 'q033']",
+        "ok": false,
+        "proves": "the coefficient is computed on items somebody actually judged"
+      },
+      {
+        "check": "agreement above floor",
+        "detail": "raw 0.870 over 54 pair(s) (6 dropped), kappa 0.842 vs floor 0.667",
+        "ok": true,
+        "proves": "the codebook is executable by two people"
+      },
+      {
+        "check": "per-class reported",
+        "detail": "all classes at or above floor",
+        "ok": true,
+        "proves": "no single class is being carried by the pooled number"
+      },
+      {
+        "check": "every class has support",
+        "detail": "min 3 judgement(s) per class",
+        "ok": true,
+        "proves": "each class's number is a measurement, not a single judgement"
+      },
+      {
+        "check": "gold provenance named",
+        "detail": "self-authored synthetic fixture; demonstrates mechanics, measures nothing about a real system",
+        "ok": true,
+        "proves": "the reader knows what the numbers measure (alias resolution is not alignment)"
+      },
+      {
+        "check": "codebook version pinned",
+        "detail": "versions seen: ['v1']",
+        "ok": true,
+        "proves": "the sheet and the definitions belong to each other"
+      }
+    ],
+    "round_1_clean": [
+      {
+        "check": "two raters",
+        "detail": "3 sheet(s): ['A', 'B', 'C']",
+        "ok": true,
+        "proves": "agreement can be computed at all"
+      },
+      {
+        "check": "sheets match packet",
+        "detail": "every id answered, no stale ids",
+        "ok": true,
+        "proves": "the sheets are about the same items"
+      },
+      {
+        "check": "no unexplained blanks",
+        "detail": "10 abstention(s), 0 without a reason, e.g. []",
+        "ok": true,
+        "proves": "the coefficient is computed on items somebody actually judged"
+      },
+      {
+        "check": "agreement above floor",
+        "detail": "raw 0.870 over 54 pair(s) (6 dropped), kappa 0.842 vs floor 0.667",
+        "ok": true,
+        "proves": "the codebook is executable by two people"
+      },
+      {
+        "check": "per-class reported",
+        "detail": "all classes at or above floor",
+        "ok": true,
+        "proves": "no single class is being carried by the pooled number"
+      },
+      {
+        "check": "every class has support",
+        "detail": "min 3 judgement(s) per class",
+        "ok": true,
+        "proves": "each class's number is a measurement, not a single judgement"
+      },
+      {
+        "check": "gold provenance named",
+        "detail": "self-authored synthetic fixture; demonstrates mechanics, measures nothing about a real system",
+        "ok": true,
+        "proves": "the reader knows what the numbers measure (alias resolution is not alignment)"
+      },
+      {
+        "check": "codebook version pinned",
+        "detail": "versions seen: ['v1']",
+        "ok": true,
+        "proves": "the sheet and the definitions belong to each other"
+      }
+    ],
+    "round_1_failures": [
+      "no unexplained blanks"
+    ]
+  },
+  "aggregate": {
+    "alarms": [
+      "accuracy is exactly 1.000: the gold set is almost certainly a copy of the judged system's output"
+    ],
+    "dawid_skene_accuracy": 0.9622641509433962,
+    "dawid_skene_rater_accuracy": {
+      "r0": 0.936213391772732,
+      "r1": 0.8996179387214343,
+      "r2": 0.7939574676787036
+    },
+    "majority_accuracy": 1.0,
+    "majority_ties": 2,
+    "rater_accuracy": {
+      "a": 0.9433962264150944,
+      "b": 0.9056603773584906,
+      "c": 0.8571428571428571
+    }
+  },
+  "agreement": {
+    "cohen_kappa": 0.8423686405337781,
+    "gwet_ac1": 0.8448721631715025,
+    "krippendorff_alpha_3raters": 0.6954061530723448,
+    "krippendorff_alpha_pair": 0.8437304402253286,
+    "pair": "A vs B",
+    "pairs_dropped": 6,
+    "pairs_used": 54,
+    "per_class": {
+      "account": {
+        "kappa": 0.7333333333333333,
+        "n": 54
+      },
+      "billing": {
+        "kappa": 0.8343558282208589,
+        "n": 54
+      },
+      "delivery": {
+        "kappa": 0.877551020408163,
+        "n": 54
+      },
+      "other": {
+        "kappa": 0.7299999999999994,
+        "n": 54
+      },
+      "product": {
+        "kappa": 0.8772727272727271,
+        "n": 54
+      },
+      "refund": {
+        "kappa": 0.9361702127659576,
+        "n": 54
+      }
+    },
+    "raw": 0.8703703703703703,
+    "raw_interval": [
+      0.7557801946793228,
+      0.9357636077051201
+    ]
+  },
+  "blanks": {
+    "abstentions": {
+      "a": {
+        "by_code": {},
+        "total": 0,
+        "uncoded": []
+      },
+      "b": {
+        "by_code": {
+          "uncovered": 6
+        },
+        "total": 6,
+        "uncoded": []
+      },
+      "c": {
+        "by_code": {},
+        "total": 4,
+        "uncoded": [
+          "q004",
+          "q017",
+          "q033",
+          "q048"
+        ]
+      }
+    },
+    "blank_rate": 0.09999999999999998,
+    "counts": {
+      "agreed": 47,
+      "blank_left": 0,
+      "blank_right": 6,
+      "both_blank": 0,
+      "label_vs_label": 7
+    }
+  },
+  "negative_share": 0.8113207547169812,
+  "paradox": {
+    "cohen_kappa": 0.47368421052631576,
+    "gwet_ac1": 0.8933826142582986,
+    "n": 50,
+    "raw": 0.9
+  },
+  "plan": {
+    "half_width": 0.0499151178855034,
+    "interval_at_assumed_p": [
+      0.7454535021523039,
+      0.8452837379233107
+    ],
+    "items": 245,
+    "share_of_corpus": 4.083333333333333
+  },
+  "round": {
+    "coverage_hole_items": 7,
+    "items": 60,
+    "labels": 6,
+    "sheets": {
+      "a": {
+        "codebook": "v1",
+        "rater": "A",
+        "role": "codebook author"
+      },
+      "b": {
+        "codebook": "v1",
+        "rater": "B",
+        "role": "independent rater"
+      },
+      "c": {
+        "codebook": "v1",
+        "rater": "C",
+        "role": "independent rater"
+      }
+    }
+  },
+  "spans": {
+    "strict": {
+      "agree_share": 0.75,
+      "counts": {
+        "exact": 45,
+        "near": 0,
+        "none": 2,
+        "overlap": 13
+      },
+      "disagreements": [
+        [
+          "q001",
+          "overlap"
+        ],
+        [
+          "q002",
+          "none"
+        ],
+        [
+          "q004",
+          "overlap"
+        ],
+        [
+          "q007",
+          "overlap"
+        ],
+        [
+          "q010",
+          "overlap"
+        ],
+        [
+          "q013",
+          "overlap"
+        ],
+        [
+          "q016",
+          "overlap"
+        ],
+        [
+          "q019",
+          "overlap"
+        ],
+        [
+          "q022",
+          "overlap"
+        ],
+        [
+          "q025",
+          "overlap"
+        ],
+        [
+          "q028",
+          "overlap"
+        ],
+        [
+          "q041",
+          "none"
+        ],
+        [
+          "q043",
+          "overlap"
+        ],
+        [
+          "q046",
+          "overlap"
+        ],
+        [
+          "q049",
+          "overlap"
+        ]
+      ],
+      "exact_share": 0.75,
+      "skipped": 0,
+      "used": 60
+    },
+    "tol1": {
+      "agree_share": 0.9666666666666667,
+      "counts": {
+        "exact": 45,
+        "near": 13,
+        "none": 2,
+        "overlap": 0
+      },
+      "disagreements": [
+        [
+          "q001",
+          "near"
+        ],
+        [
+          "q002",
+          "none"
+        ],
+        [
+          "q004",
+          "near"
+        ],
+        [
+          "q007",
+          "near"
+        ],
+        [
+          "q010",
+          "near"
+        ],
+        [
+          "q013",
+          "near"
+        ],
+        [
+          "q016",
+          "near"
+        ],
+        [
+          "q019",
+          "near"
+        ],
+        [
+          "q022",
+          "near"
+        ],
+        [
+          "q025",
+          "near"
+        ],
+        [
+          "q028",
+          "near"
+        ],
+        [
+          "q041",
+          "none"
+        ],
+        [
+          "q043",
+          "near"
+        ],
+        [
+          "q046",
+          "near"
+        ],
+        [
+          "q049",
+          "near"
+        ]
+      ],
+      "exact_share": 0.75,
+      "skipped": 0,
+      "used": 60
+    }
+  },
+  "triage": {
+    "label_vs_label": [
+      {
+        "a": "other",
+        "b": "account",
+        "id": "q018"
+      },
+      {
+        "a": "delivery",
+        "b": "billing",
+        "id": "q028"
+      },
+      {
+        "a": "account",
+        "b": "product",
+        "id": "q036"
+      },
+      {
+        "a": "account",
+        "b": "refund",
+        "id": "q037"
+      },
+      {
+        "a": "delivery",
+        "b": "account",
+        "id": "q040"
+      },
+      {
+        "a": "billing",
+        "b": "other",
+        "id": "q050"
+      },
+      {
+        "a": "product",
+        "b": "billing",
+        "id": "q060"
+      }
+    ],
+    "precedence_candidates": [
+      {
+        "count": 1,
+        "examples": [
+          "q018"
+        ],
+        "pair": [
+          "account",
+          "other"
+        ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q028"
+        ],
+        "pair": [
+          "billing",
+          "delivery"
+        ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q036"
+        ],
+        "pair": [
+          "account",
+          "product"
+        ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q037"
+        ],
+        "pair": [
+          "account",
+          "refund"
+        ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q040"
+        ],
+        "pair": [
+          "account",
+          "delivery"
+        ]
+      }
+    ]
+  }
+}

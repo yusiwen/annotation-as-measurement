@@ -1,0 +1,16 @@
+book/
+book.staging/
+tmp/
+result
+.direnv
+.DS_Store
+*.sqlite
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+.ruff_cache/
+annotation/.private/
+annotation/.private-server.log
