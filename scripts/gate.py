@@ -25,11 +25,28 @@ STATUSES = {"outline", "draft", "review", "done"}
 SLUG_RE = re.compile(r"^(?:\d{2}|appendix)-[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
-# Length bands. Only status draft and beyond are counted: an outline has no
-# business being measured, and measuring it teaches writers to pad.
-BANDS = {"zh": (3000, 4300), "en": (1800, 2900)}
+# Length bands, by kind of page. Only status draft and beyond are counted: an
+# outline has no business being measured, and measuring it teaches writers to pad.
+#
+# Chapters carry the argument and get a band. The preface is short by design. The
+# appendices are reference pages — a table of terms, five templates, an index of
+# standards — and a word band there would reward padding a list, which is the one
+# thing a reference page must never do.
+BANDS = {
+    "chapter": {"zh": (3000, 4300), "en": (1800, 2900)},
+    "preface": {"zh": (900, 2600), "en": (600, 1800)},
+    "appendix": None,
+}
 HANZI = re.compile(r"[\u4e00-\u9fff]")
 CODE_RE = re.compile(r"```.*?```", re.S)
+
+
+def kind_of(slug: str) -> str:
+    if slug.startswith("appendix-"):
+        return "appendix"
+    if slug == "00-preface":
+        return "preface"
+    return "chapter"
 
 
 def problems_structure(root: Path) -> list[str]:
@@ -115,10 +132,14 @@ def problems_length(root: Path) -> list[str]:
     out: list[str] = []
     for page in _pages(root):
         lang = page.relative_to(root).parts[1]
+        slug = page.parent.name
+        band = BANDS[kind_of(slug)]
+        if band is None:
+            continue
         text = page.read_text(encoding="utf-8")
         if re.search(r"<!--\s*status:\s*(outline)\s*-->", text, re.I):
             continue
-        low, high = BANDS[lang]
+        low, high = band[lang]
         n = count(lang, text)
         if n < low:
             out.append(f"{page.relative_to(root)}: {n} {lang} units, below {low}")
@@ -165,6 +186,24 @@ def problems_terms(root: Path) -> list[str]:
         if cells[0] in seen:
             out.append(f"data/terms.tsv: duplicate zh term {cells[0]!r}")
         seen.add(cells[0])
+
+    # Appendix A must carry every term the table defines. A glossary that drifts from
+    # the table is worse than no glossary: both look authoritative and disagree. An
+    # outline stub is exempt, because it has not been written yet.
+    for lang, column in (("zh", 0), ("en", 1)):
+        page = root / "src" / lang / "appendix-a-terms" / "index.md"
+        if not page.exists():
+            continue
+        text = page.read_text(encoding="utf-8")
+        if re.search(r"<!--\s*status:\s*outline\s*-->", text, re.I):
+            continue
+        for row in rows[1:]:
+            cells = row.split("\t")
+            if len(cells) <= column:
+                continue
+            term = cells[column].strip()
+            if term and term not in text:
+                out.append(f"appendix-a-terms ({lang}): term {term!r} is missing from the page")
     return out
 
 
