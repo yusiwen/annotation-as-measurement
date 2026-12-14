@@ -4,6 +4,14 @@ AI 数据标注的测量与验收。一本中英双语的书，配一套零依�
 
 *Measuring and accepting AI training data. A bilingual book with zero-dependency companion code: every number in the prose is recomputable from this repository.*
 
+## 在线读
+
+- 中文版：https://yusiwen.cn/annotation-as-measurement/zh/
+- English edition: https://yusiwen.cn/annotation-as-measurement/en/
+- 两版入口：https://yusiwen.cn/annotation-as-measurement/
+
+每次 push 到 `main`，`.github/workflows/pages.yml` 会先在 CI 上跑一遍 `scripts/verify.sh`（门禁、47 个测试、夹具校验、验收双向对照、双语构建），通过才部署。所以在线上读到的那棵树，就是过了门禁的那棵树。
+
 ## 这本书在说什么
 
 标注不是「打标签」，是一次测量。因此它既能被做对，也能被证伪。
