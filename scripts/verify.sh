@@ -48,6 +48,13 @@ assert "grep -q 'theme/lang' book/en/01-a-real-failure/index.html" "en page load
 assert "grep -q '\"zh\"' theme/lang.js && grep -q '\"en\"' theme/lang.js" "switcher knows both languages"
 assert "grep -q 'CC BY-NC-SA' book/index.html && grep -q 'Apache-2.0' book/index.html" "landing page states both licences"
 assert "test \"$(ls book/zh/*/index.html | wc -l)\" = \"$(ls book/en/*/index.html | wc -l)\"" "same page count in both builds"
+# mdBook renders the sidebar from SUMMARY.md alone. A page whose SUMMARY entry is
+# malformed (say, a link that CommonMark reads as a continuation of the previous
+# list item) is silently dropped from the site while the gate stays green — which is
+# exactly what happened to all five appendices. Count the rendered pages instead.
+assert "test \"$(ls book/zh/*/index.html | wc -l)\" = \"$(ls src/zh/*/index.md | wc -l)\"" "every zh page reached the site"
+assert "test \"$(ls book/en/*/index.html | wc -l)\" = \"$(ls src/en/*/index.md | wc -l)\"" "every en page reached the site"
+assert "grep -q 'appendix-a-terms' book/zh/toc.html && grep -q 'appendix-a-terms' book/en/toc.html" "appendices appear in the sidebar"
 assert "grep -q '30%' book/zh/01-a-real-failure/index.html" "chapter 1 carries its number"
 
 echo

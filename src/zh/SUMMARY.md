@@ -20,8 +20,12 @@
 - [第 14 章　验收与交付](14-acceptance-and-delivery/index.md)
 - [第 15 章　五个反例](15-five-ways-a-set-lies/index.md)
 - [第 16 章　什么时候不该标](16-when-not-to-annotate/index.md)
-[附录 A　术语对照](appendix-a-terms/index.md)
-[附录 B　模板包](appendix-b-templates/index.md)
-[附录 C　标准与法规索引](appendix-c-standards/index.md)
-[附录 D　贯穿案例与许可](appendix-d-dataset/index.md)
-[附录 E　怎么跑这本书的代码](appendix-e-running-the-code/index.md)
+
+---
+
+- [附录 A　术语对照](appendix-a-terms/index.md)
+- [附录 B　模板包](appendix-b-templates/index.md)
+- [附录 C　标准与法规索引](appendix-c-standards/index.md)
+- [附录 D　贯穿案例与许可](appendix-d-dataset/index.md)
+- [附录 E　怎么跑这本书的代码](appendix-e-running-the-code/index.md)
+

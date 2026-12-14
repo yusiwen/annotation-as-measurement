@@ -20,8 +20,12 @@
 - [Chapter 14 — Acceptance and Delivery](14-acceptance-and-delivery/index.md)
 - [Chapter 15 — Five Ways a Set Lies](15-five-ways-a-set-lies/index.md)
 - [Chapter 16 — When Not to Annotate](16-when-not-to-annotate/index.md)
-[Appendix A — Terms](appendix-a-terms/index.md)
-[Appendix B — Templates](appendix-b-templates/index.md)
-[Appendix C — Standards and Regulation](appendix-c-standards/index.md)
-[Appendix D — The Running Case and Its Licence](appendix-d-dataset/index.md)
-[Appendix E — Running the Code](appendix-e-running-the-code/index.md)
+
+---
+
+- [Appendix A — Terms](appendix-a-terms/index.md)
+- [Appendix B — Templates](appendix-b-templates/index.md)
+- [Appendix C — Standards and Regulation](appendix-c-standards/index.md)
+- [Appendix D — The Running Case and Its Licence](appendix-d-dataset/index.md)
+- [Appendix E — Running the Code](appendix-e-running-the-code/index.md)
+

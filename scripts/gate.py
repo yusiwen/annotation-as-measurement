@@ -84,6 +84,34 @@ def problems_structure(root: Path) -> list[str]:
                 if slug in seen:
                     out.append(f"{lang}: slug {slug} listed twice")
                 seen.add(slug)
+            # A page that exists but is not in SUMMARY never reaches the reader: mdBook
+            # renders the nav from SUMMARY only. And a link that is not written as a
+            # list item is silently swallowed into the previous entry by CommonMark, so
+            # "listed" has to mean "listed in a shape mdBook reads".
+            for page in (root / "src" / lang).glob("*/index.md"):
+                if page.parent.name not in seen:
+                    out.append(f"{lang}: {page.relative_to(root)} is not listed in SUMMARY.md")
+
+            # mdBook reads the nav through CommonMark. A link line with no list marker
+            # that follows another line without a blank line in between is a lazy
+            # continuation: it becomes text inside the entry above and the page is
+            # never rendered. Gate this shape here, because the regex above cannot see
+            # the difference and the site silently loses the page.
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for index, line in enumerate(lines):
+                if "]( " in line or "](" not in line:
+                    continue
+                if line.lstrip().startswith("- "):
+                    continue
+                previous = lines[index - 1].strip() if index else ""
+                # A heading or a rule ends its block, so a link on the next line is a
+                # new block and mdBook reads it. A paragraph, list item or any other
+                # line does not end the block, and there the link is swallowed.
+                if previous and not previous.startswith("#") and previous != "---":
+                    out.append(
+                        f"{lang}: SUMMARY line {index + 1} starts a link without a list marker "
+                        "right after another line — mdBook swallows it into the entry above"
+                    )
     return out
 
 
@@ -277,6 +305,24 @@ def selftest() -> int:
             else:
                 print(f"FAIL {label}: check reported nothing")
                 failures += 1
+    # The shape that cost this book its five appendices: a link written without a list
+    # marker, glued to the line above. mdBook swallows it into the previous entry, so
+    # the page exists, the link resolves, and the site still has no appendix.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write_tree(root)
+        for lang in LANGS:
+            summary = root / "src" / lang / "SUMMARY.md"
+            summary.write_text(
+                "# Summary\n[x](01-a-thing/index.md)\n[y](01-a-thing/index.md)\n",
+                encoding="utf-8",
+            )
+        found = problems_structure(root)
+        if any("without a list marker" in line for line in found):
+            print("ok   a SUMMARY link glued to the line above is reported")
+        else:
+            print(f"FAIL glued SUMMARY link: check reported {found}")
+            failures += 1
     # And the clean tree must pass everything, or the checks above prove nothing.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
