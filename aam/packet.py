@@ -40,12 +40,29 @@ _KEYISH = re.compile(
 )
 
 
-def build(rows: Iterable[Mapping], keep: Sequence[str] = DEFAULT_KEEP) -> list[dict]:
+def build(
+    rows: Iterable[Mapping],
+    keep: Sequence[str] = DEFAULT_KEEP,
+    evidence: Sequence[str] = (),
+) -> list[dict]:
     """Keep only the allowed keys, in a fixed order.
 
     Missing allowed keys are an error: an item without ``text`` is an item the
     annotator cannot decide, and it should fail here rather than in the export.
+
+    ``evidence`` names the fields the codebook says are needed to decide one item.
+    When given, every item is checked *before* the strip, so a packet without its
+    evidence fails at build time instead of arriving at a page where nothing
+    settles the question. Passing evidence is the caller's job precisely because
+    stripping first would hide the very fields the check needs.
     """
+    rows = list(rows)
+    if evidence:
+        problems = decidability(rows, evidence)
+        if problems:
+            raise ValueError(
+                f"{len(problems)} item(s) missing evidence {list(evidence)}: {problems[:3]}"
+            )
     packet: list[dict] = []
     for row in rows:
         missing = [k for k in keep if k not in row]

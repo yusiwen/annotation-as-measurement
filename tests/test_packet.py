@@ -36,6 +36,17 @@ class PacketTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("i2", problems[0])
 
+    def test_build_refuses_a_packet_whose_evidence_is_missing(self):
+        """The check has to run before the strip, or the packet hides its own defect."""
+        rows = [{"id": "i1", "text": "t", "country": "PT"}, {"id": "i2", "text": "u"}]
+        with self.assertRaises(ValueError):
+            packet.build(rows, evidence=("text", "country"))
+
+    def test_build_with_evidence_still_strips_the_extra_fields(self):
+        rows = [{"id": "i1", "text": "t", "country": "PT", "label": "billing"}]
+        built = packet.build(rows, evidence=("text", "country"))
+        self.assertEqual(built, [{"id": "i1", "text": "t"}])
+
 
 if __name__ == "__main__":
     unittest.main()

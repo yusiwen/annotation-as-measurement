@@ -473,6 +473,26 @@
           "account",
           "delivery"
         ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q050"
+        ],
+        "pair": [
+          "billing",
+          "other"
+        ]
+      },
+      {
+        "count": 1,
+        "examples": [
+          "q060"
+        ],
+        "pair": [
+          "billing",
+          "product"
+        ]
       }
     ]
   }

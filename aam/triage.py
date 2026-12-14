@@ -87,11 +87,16 @@ def abstentions(sheet: Mapping, notes: Mapping[str, str] | None = None) -> dict:
     }
 
 
-def precedence_candidates(pairs: Iterable[tuple[str, str, str]], limit: int = 5) -> list[dict]:
+def precedence_candidates(pairs: Iterable[tuple[str, str, str]], limit: int | None = None) -> list[dict]:
     """Which label pairs to write a precedence rule for, most frequent first.
 
     The output is the deliverable of a round: not a score, but a ranked list of
     sentences the codebook is missing ("when both X and Y fit, X wins").
+
+    ``limit`` defaults to ``None`` — every pair is reported. An earlier version
+    defaulted to 5 and silently dropped the tail, which is the defect this book
+    spends a chapter on: a report that truncates without saying so is worse than a
+    long one.
     """
     counter: Counter = Counter()
     examples: dict[tuple[str, str], list[str]] = defaultdict(list)
@@ -100,10 +105,11 @@ def precedence_candidates(pairs: Iterable[tuple[str, str, str]], limit: int = 5)
         counter[pair] += 1
         if len(examples[pair]) < 3:
             examples[pair].append(key)
-    return [
+    rows = [
         {"pair": list(pair), "count": n, "examples": examples[pair]}
-        for pair, n in counter.most_common(limit)
+        for pair, n in counter.most_common()
     ]
+    return rows if limit is None else rows[:limit]
 
 
 def coverage_holes(uncovered_ids: Iterable[str], texts: Mapping[str, str], limit: int = 10) -> dict:

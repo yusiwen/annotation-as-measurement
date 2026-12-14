@@ -14,7 +14,7 @@
   abstentions: a {} uncoded 0; b {'uncovered': 6} uncoded 0; c {} uncoded 4
 
 == disagreement triage ==
-  label-vs-label 7  precedence candidates 5
+  label-vs-label 7  precedence candidates 7
   top pairs: ['account', 'other']x1  ['billing', 'delivery']x1  ['account', 'product']x1
 
 == the kappa paradox, hand-built ==
